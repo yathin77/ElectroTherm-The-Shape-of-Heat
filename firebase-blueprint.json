@@ -1,0 +1,162 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated workspace owner document serving as the relational parent for saved thermal runs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user ID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the ElectroTherm workspace.",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.{0,78}\\S)?$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace profile was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "ThermalRun": {
+      "title": "ThermalRun",
+      "description": "Saved ElectroTherm 2D steady-state thermal simulation configuration and summary metrics.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth user ID matching parent userId (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "User-provided name for the saved simulation run (1 to 80 characters, trimmed).",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.{0,78}\\S)?$"
+        },
+        "preset": {
+          "type": "string",
+          "description": "Selected device profile key.",
+          "enum": ["phone", "laptop", "motherboard", "circuit", "gpu", "cpu", "power", "custom"]
+        },
+        "material": {
+          "type": "string",
+          "description": "Selected component material key.",
+          "enum": ["aluminium", "copper", "silicon", "fr4", "pcb"]
+        },
+        "source": {
+          "type": "string",
+          "description": "Heat-source distribution pattern.",
+          "enum": ["hotspot", "uniform"]
+        },
+        "power": {
+          "type": "number",
+          "description": "Electrical power in Watts (1 to 250)."
+        },
+        "fraction": {
+          "type": "number",
+          "description": "Percentage of electrical power converted to heat (40 to 100)."
+        },
+        "cooling": {
+          "type": "number",
+          "description": "Cooling intensity slider percentage (0 to 100)."
+        },
+        "ambient": {
+          "type": "number",
+          "description": "Ambient temperature in degrees Celsius (10 to 45)."
+        },
+        "width": {
+          "type": "number",
+          "description": "Component plate width in mm (20 to 350)."
+        },
+        "height": {
+          "type": "number",
+          "description": "Component plate height in mm (20 to 300)."
+        },
+        "thickness": {
+          "type": "number",
+          "description": "Component plate thickness in mm (1 to 10)."
+        },
+        "mesh": {
+          "type": "number",
+          "description": "Finite-difference grid resolution per axis.",
+          "enum": [25, 33, 41, 49]
+        },
+        "peakTemp": {
+          "type": "number",
+          "description": "Solved peak surface temperature in degrees Celsius (-50 to 5000)."
+        },
+        "avgTemp": {
+          "type": "number",
+          "description": "Solved mean surface temperature in degrees Celsius (-50 to 5000)."
+        },
+        "coolingImpact": {
+          "type": "number",
+          "description": "Peak temperature drop compared to low-cooling baseline in degrees Celsius (-5000 to 5000)."
+        },
+        "peakGradient": {
+          "type": "number",
+          "description": "Maximum spatial temperature gradient magnitude in degrees Celsius per mm (0 to 5000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the run was first saved (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the run was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "title",
+        "preset",
+        "material",
+        "source",
+        "power",
+        "fraction",
+        "cooling",
+        "ambient",
+        "width",
+        "height",
+        "thickness",
+        "mesh",
+        "peakTemp",
+        "avgTemp",
+        "coolingImpact",
+        "peakGradient",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user workspace document."
+    },
+    "/users/{userId}/runs/{runId}": {
+      "schema": { "$ref": "#/entities/ThermalRun" },
+      "description": "Saved 2D steady-state thermal simulation runs belonging to a user."
+    }
+  }
+}

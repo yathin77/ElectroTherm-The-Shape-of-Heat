@@ -1,0 +1,199 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasValidUserDoc(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'createdAt', 'updatedAt']) &&
+        data.uid is string &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.uid == userId &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 80 &&
+        data.displayName.matches('^\\S(.{0,78}\\S)?$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPreset(val) {
+      return val is string &&
+        val.size() >= 3 &&
+        val.size() <= 16 &&
+        val in ['phone', 'laptop', 'motherboard', 'circuit', 'gpu', 'cpu', 'power', 'custom'];
+    }
+
+    function isValidMaterial(val) {
+      return val is string &&
+        val.size() >= 3 &&
+        val.size() <= 16 &&
+        val in ['aluminium', 'copper', 'silicon', 'fr4', 'pcb'];
+    }
+
+    function isValidSource(val) {
+      return val is string &&
+        val.size() >= 7 &&
+        val.size() <= 16 &&
+        val in ['hotspot', 'uniform'];
+    }
+
+    function isValidMesh(val) {
+      return val is int && val in [25, 33, 41, 49];
+    }
+
+    function isValidThermalRun(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'title', 'preset', 'material', 'source',
+          'power', 'fraction', 'cooling', 'ambient',
+          'width', 'height', 'thickness', 'mesh',
+          'peakTemp', 'avgTemp', 'coolingImpact', 'peakGradient',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'title', 'preset', 'material', 'source',
+          'power', 'fraction', 'cooling', 'ambient',
+          'width', 'height', 'thickness', 'mesh',
+          'peakTemp', 'avgTemp', 'coolingImpact', 'peakGradient',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.uid == userId &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 80 &&
+        data.title.matches('^\\S(.{0,78}\\S)?$') &&
+        isValidPreset(data.preset) &&
+        isValidMaterial(data.material) &&
+        isValidSource(data.source) &&
+        data.power is number && data.power >= 1 && data.power <= 250 &&
+        data.fraction is number && data.fraction >= 40 && data.fraction <= 100 &&
+        data.cooling is number && data.cooling >= 0 && data.cooling <= 100 &&
+        data.ambient is number && data.ambient >= 10 && data.ambient <= 45 &&
+        data.width is number && data.width >= 20 && data.width <= 350 &&
+        data.height is number && data.height >= 20 && data.height <= 300 &&
+        data.thickness is number && data.thickness >= 1 && data.thickness <= 10 &&
+        isValidMesh(data.mesh) &&
+        data.peakTemp is number && data.peakTemp >= -50 && data.peakTemp <= 5000 &&
+        data.avgTemp is number && data.avgTemp >= -50 && data.avgTemp <= 5000 &&
+        data.coolingImpact is number && data.coolingImpact >= -5000 && data.coolingImpact <= 5000 &&
+        data.peakGradient is number && data.peakGradient >= 0 && data.peakGradient <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /users/{userId} ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isEmailVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+
+      allow delete: if isEmailVerified() && isValidId(userId) && isOwner(userId);
+
+      // --- Subcollection: /users/{userId}/runs/{runId} ---
+      match /runs/{runId} {
+        allow get: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(runId) &&
+          isOwner(userId) &&
+          hasValidUserDoc(userId);
+
+        allow list: if isSignedIn() &&
+          isValidId(userId) &&
+          isOwner(userId) &&
+          resource.data.uid == request.auth.uid &&
+          hasValidUserDoc(userId);
+
+        allow create: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(runId) &&
+          isOwner(userId) &&
+          isValidThermalRun(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasValidUserDoc(userId);
+
+        allow update: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(runId) &&
+          isOwner(userId) &&
+          isValidThermalRun(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            // Action: Rename saved run
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt']) ||
+            // Action: Overwrite saved run parameters and results
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'preset', 'material', 'source',
+              'power', 'fraction', 'cooling', 'ambient',
+              'width', 'height', 'thickness', 'mesh',
+              'peakTemp', 'avgTemp', 'coolingImpact', 'peakGradient',
+              'updatedAt'
+            ])
+          ) &&
+          hasValidUserDoc(userId);
+
+        allow delete: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(runId) &&
+          isOwner(userId) &&
+          hasValidUserDoc(userId);
+      }
+    }
+  }
+}

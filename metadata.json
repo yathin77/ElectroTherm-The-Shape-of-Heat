@@ -1,0 +1,6 @@
+{
+  "name": "ElectroTherm — The Shape of Heat",
+  "description": "Interactive 2D steady-state thermal simulator, finite-difference solver, device profile scanner, and GNU Octave numerical computing companion.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

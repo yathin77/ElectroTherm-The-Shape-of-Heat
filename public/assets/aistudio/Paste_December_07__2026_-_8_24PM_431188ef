@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#171719" />
+<title>ElectroTherm — The Shape of Heat</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{
+  --ink:#171719;--ink2:#202025;--ink3:#29292f;--paper:#f1f0e9;--white:#f8f8f4;
+  --muted:#a2a1a8;--line:rgba(255,255,255,.13);--lime:#d9ff43;--orange:#ff6538;
+  --blue:#536eff;--cyan:#60d8df;--pink:#f08ac2;--mono:'DM Mono',monospace;--sans:'Space Grotesk',Arial,sans-serif;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#c7c7c7;color:var(--white);font-family:var(--sans);padding:28px 18px 60px}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}
+.device{max-width:1420px;margin:0 auto;background:var(--ink);border:10px solid #050506;border-radius:42px;overflow:hidden;box-shadow:0 28px 70px rgba(0,0,0,.24);position:relative}
+.topbar{min-height:62px;display:grid;grid-template-columns:1.15fr repeat(4,1fr) auto;align-items:center;border-bottom:1px solid var(--line);padding:0 24px;gap:0}
+.brand{font-size:15px;font-weight:700;letter-spacing:-.06em;white-space:nowrap}.brand span{color:var(--orange)}
+.navlink{height:62px;display:flex;align-items:center;padding:0 18px;border-left:1px solid var(--line);font-size:11px;color:#d5d4d7}.navlink small{font:9px var(--mono);color:var(--muted);margin-left:6px}
+.pill{border:0;background:var(--lime);color:#171719;padding:10px 17px;border-radius:40px;font-size:11px;font-weight:700;transition:transform .2s,box-shadow .2s}.pill:hover{transform:translateY(-2px);box-shadow:0 7px 22px rgba(217,255,67,.22)}
+.hero{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:645px;border-bottom:1px solid var(--line)}
+.rail{border-right:1px solid var(--line);display:flex;flex-direction:column}.rail-block{padding:24px 19px;border-bottom:1px solid var(--line);min-height:155px}
+.eyebrow{font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rail h3{font-size:16px;line-height:1.05;letter-spacing:-.05em;margin:16px 0 12px;max-width:160px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid #4b4b50;border-radius:30px;padding:5px 8px;color:#c8c8ca;font-size:9px}.chip.hot{background:var(--lime);border-color:var(--lime);color:#171719}
+.orbit{width:72px;height:28px;position:relative;margin:6px 0 15px}.orbit i{position:absolute;border:1px solid #e3e3e3;border-radius:50%;width:26px;height:26px;top:0;transform:scaleX(1.5)}.orbit i:nth-child(1){left:0}.orbit i:nth-child(2){left:12px}.orbit i:nth-child(3){left:24px}.orbit i:nth-child(4){left:36px}
+.rail-copy{font-size:10px;line-height:1.55;color:#aaaab0;margin:0;max-width:178px}.rail-bottom{margin-top:auto;padding:22px 19px}.globe{width:31px;height:31px;border:1px solid var(--white);border-radius:50%;display:grid;place-items:center;font-size:18px;margin-bottom:12px}
+.stage{position:relative;overflow:hidden;min-height:645px;isolation:isolate}.stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.052) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.052) 1px,transparent 1px);background-size:70px 70px;mask-image:linear-gradient(to bottom,black,transparent 94%);z-index:-2}
+.stage:after{content:"";position:absolute;width:570px;height:570px;left:56%;top:48%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,101,56,.22),rgba(83,110,255,.12) 42%,transparent 72%);filter:blur(12px);z-index:-1}
+.hero-title{position:absolute;left:4%;top:38px;margin:0;font-size:clamp(58px,8.4vw,132px);line-height:.78;letter-spacing:-.095em;font-weight:700;text-transform:uppercase;z-index:1;max-width:900px}.hero-title .line2{display:block;margin-left:13%;white-space:nowrap}.hero-title .outline{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.82)}
+.hero-sub{position:absolute;right:4.5%;top:48%;max-width:190px;text-align:right;color:#c5c5c8;font-size:11px;line-height:1.45;z-index:4}
+.chip-art{position:absolute;width:min(50%,490px);height:430px;left:53%;top:53%;transform:translate(-50%,-43%) rotate(-10deg);z-index:3;filter:drop-shadow(0 28px 24px rgba(0,0,0,.42));animation:floatChip 7s ease-in-out infinite}
+@keyframes floatChip{0%,100%{transform:translate(-50%,-43%) rotate(-10deg)}50%{transform:translate(-50%,-46%) rotate(-7deg)}}
+.chip-board{position:absolute;left:17%;top:22%;width:65%;height:58%;border-radius:28px;background:linear-gradient(145deg,#ffb249 0%,#f36b31 44%,#bd3126 100%);box-shadow:inset 8px 8px 13px rgba(255,255,255,.32),inset -14px -17px 23px rgba(85,13,22,.45),12px 16px 0 #7c2926;transform:skewY(-7deg)}
+.chip-board:before{content:"";position:absolute;inset:11%;border-radius:20px;background:linear-gradient(145deg,#ffce73,#ef7134 55%,#b92925);border:2px solid rgba(255,255,255,.26);box-shadow:inset 0 0 0 8px rgba(120,34,22,.14)}
+.chip-board:after{content:"";position:absolute;left:30%;top:22%;width:40%;height:49%;border-radius:12px;background:linear-gradient(145deg,#303138,#0d0e13 55%,#43444a);border:6px solid #ffb45c;box-shadow:inset 0 0 0 2px #090a0c,0 9px 15px rgba(0,0,0,.3)}
+.chip-pins{position:absolute;left:21%;top:15%;width:58%;height:70%;background:repeating-linear-gradient(90deg,transparent 0 17px,#dedbd0 17px 21px,transparent 21px 28px);opacity:.95;mask-image:linear-gradient(to bottom,black 0 15%,transparent 15% 85%,black 85%)}
+.chip-ring{position:absolute;left:37%;top:31%;width:26%;height:31%;border:3px solid rgba(255,231,175,.9);border-radius:15px;z-index:2;box-shadow:0 0 28px rgba(255,214,110,.55),inset 0 0 28px rgba(255,100,40,.55)}
+.chip-ring:after{content:"ET";position:absolute;inset:0;display:grid;place-items:center;font:700 35px var(--sans);color:#fff0cb;text-shadow:0 3px 0 #aa3424}
+.chip-screw{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4d8,#77757a 55%,#28272b);z-index:3;box-shadow:0 2px 5px #5b2118}.s1{left:22%;top:26%}.s2{right:22%;top:26%}.s3{left:22%;bottom:23%}.s4{right:22%;bottom:23%}
+.core-tag{position:absolute;left:4%;bottom:13%;background:var(--orange);color:#18181b;padding:13px 16px;font-size:11px;font-weight:700;letter-spacing:-.04em;transform:rotate(-8deg);box-shadow:8px 8px 0 #8e2d25;z-index:5}
+.temp-sticker{position:absolute;right:4%;top:23%;background:#f0eee5;color:#171719;padding:10px 13px;border-radius:3px;font:10px var(--mono);transform:rotate(8deg);box-shadow:5px 6px 0 rgba(0,0,0,.22);z-index:5}
+.lime-sticker{position:absolute;right:6%;bottom:22%;width:45px;height:45px;background:var(--lime);border-radius:40% 60% 43% 57%;transform:rotate(18deg);display:grid;place-items:center;color:#171719;font-size:25px;z-index:5}
+.stage-foot{position:absolute;bottom:22px;left:4%;right:4%;display:flex;align-items:end;justify-content:space-between;z-index:4}.barcode{display:flex;align-items:center;gap:10px;color:#c9c9cb;font:9px var(--mono)}.barcode-lines{height:30px;width:76px;background:repeating-linear-gradient(90deg,#eee 0 2px,transparent 2px 4px,#eee 4px 5px,transparent 5px 8px);border:5px solid var(--ink)}
+.stage-foot strong{font-size:clamp(30px,4.9vw,68px);letter-spacing:-.08em;line-height:.8;text-transform:uppercase;text-align:right}.lime-mark{display:inline-grid;place-items:center;color:var(--lime);font-size:34px;margin-right:8px;transform:rotate(-20deg)}
+.manifesto{margin:26px 22px 0;background:var(--paper);color:#171719;border-radius:28px 28px 0 0;padding:35px 4.2% 37px;min-height:190px;position:relative;z-index:5}.manifesto h2{font-size:clamp(34px,5vw,72px);line-height:.88;letter-spacing:-.085em;margin:0;max-width:1050px;text-transform:uppercase}.asterisk{color:var(--orange)}.manifesto p{font-size:11px;line-height:1.5;max-width:290px;margin:22px 0 0 auto;color:#505056}
+.section{padding:70px 5%;border-top:1px solid var(--line)}.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px}.section-head h2{font-size:clamp(36px,5vw,68px);letter-spacing:-.08em;line-height:.86;margin:10px 0 0;text-transform:uppercase}.section-head p{max-width:290px;color:#aaaab0;font-size:11px;line-height:1.55;margin:0}
+.lab{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px}.controls,.viz-card,.math-card,.data-card{border:1px solid var(--line);background:#1d1d21;border-radius:17px;padding:21px}.card-kicker{font:9px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.1em}.controls h3{font-size:24px;letter-spacing:-.06em;margin:9px 0 19px}
+.control{margin:16px 0}.control-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;margin-bottom:9px}.control-head output{font:10px var(--mono);color:var(--lime);white-space:nowrap}
+input[type=range]{width:100%;appearance:none;height:4px;border-radius:10px;background:#505057;outline:none;cursor:pointer}input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--lime);border:3px solid var(--ink);box-shadow:0 0 0 1px var(--lime)}input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--lime);border:2px solid var(--ink);box-shadow:0 0 0 1px var(--lime)}
+.select,.number{width:100%;background:#29292f;color:#eee;border:1px solid #48484e;border-radius:8px;padding:10px;font-size:11px;outline:none}.number:focus,.select:focus{border-color:var(--lime)}.number-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.number-wrap label{display:block;font:9px var(--mono);color:#a7a6ad;margin-bottom:6px;text-transform:uppercase}
+.run{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--lime);color:#171719;border:0;border-radius:9px;padding:14px 15px;font-weight:700;font-size:12px;margin-top:19px;transition:transform .2s}.run:hover{transform:translateY(-2px)}.secondary-btn{background:#2b2b31;border:1px solid #525158;color:#f4f3ee;border-radius:8px;padding:10px 12px;font-size:10px}.secondary-btn:hover{border-color:var(--lime);color:var(--lime)}.button-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.viz-stack{display:grid;grid-template-rows:auto auto;gap:13px;min-width:0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.metric{background:#222227;border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}.metric span{display:block;color:#a2a2a7;font:9px var(--mono);text-transform:uppercase}.metric strong{display:block;font-size:clamp(21px,2.4vw,30px);letter-spacing:-.07em;margin-top:8px;white-space:nowrap}.metric em{display:block;font-style:normal;font-size:9px;color:var(--lime);margin-top:3px}.viz-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:13px;min-width:0}.viz-card{min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.viz-title h4{font-size:14px;margin:0;letter-spacing:-.03em}.legend{font:9px var(--mono);color:#bdbdc2}.heat-wrap{position:relative;background:#111216;border-radius:11px;padding:8px;overflow:hidden}.heat-wrap canvas{display:block;width:100%;height:auto;aspect-ratio:1.55;border-radius:7px}.heat-label{position:absolute;left:17px;bottom:15px;font:8px var(--mono);color:#fff;text-shadow:0 1px 4px #000}.scale{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#9f9fa5;font:9px var(--mono)}.scale-bar{height:6px;flex:1;margin:0 10px;border-radius:10px;background:linear-gradient(90deg,#3447d8,#31c7d6,#d9f66c,#ff9b3d,#ed3b32)}
+#profileChart{width:100%;height:194px;display:block}#variationChart{width:100%;height:150px;display:block}#residualChart{width:100%;height:110px;display:block}.chart-note{font:9px var(--mono);color:#9999a0;margin-top:5px}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font:9px var(--mono);color:#aaa}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.status-row{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font:9px var(--mono);color:#aaa}
+.strip-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:27px}.strip-item{padding:17px 18px 0 0;border-right:1px solid var(--line)}.strip-item:not(:first-child){padding-left:18px}.strip-item:last-child{border-right:0}.strip-item b{display:block;font-size:11px;margin-bottom:8px}.strip-item span{font-size:10px;line-height:1.5;color:#a5a4aa;display:block}
+.math-layout{display:grid;grid-template-columns:1fr 1fr;gap:13px}.math-card{min-height:180px}.math-card h3{font-size:18px;letter-spacing:-.05em;margin:10px 0}.equation{display:block;background:#111216;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 15px;margin:13px 0;color:var(--lime);font:12px/1.7 var(--mono);overflow-wrap:anywhere}.math-card p{font-size:10px;line-height:1.6;color:#b0afb5;margin:8px 0}.math-card strong{color:#fff}.math-note{background:rgba(217,255,67,.08);border:1px solid rgba(217,255,67,.25);border-radius:12px;padding:14px 16px;margin-top:13px;color:#d7d6d0;font-size:10px;line-height:1.55}.math-note b{color:var(--lime)}
+.data-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.data-card{padding:17px}.data-card .big{font-size:25px;letter-spacing:-.07em;margin:8px 0}.data-card p{font-size:10px;color:#aaa9b0;line-height:1.5;margin:0}.material-foot{font-size:9px;color:#9c9ba2;line-height:1.5;margin-top:12px}.footer{border-top:1px solid var(--line);padding:23px 5%;display:flex;align-items:center;justify-content:space-between;gap:18px;color:#929199;font:9px var(--mono);letter-spacing:.04em}.footer strong{font:700 15px var(--sans);letter-spacing:-.06em;color:white}.footer span{max-width:260px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--lime);color:#171719;padding:12px 16px;border-radius:10px;font-size:11px;font-weight:700;box-shadow:0 10px 30px #0003;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:translateY(0)}.muted-small{font:9px var(--mono);color:#929199}
+@media(max-width:1000px){.topbar{grid-template-columns:1.1fr repeat(3,1fr) auto}.navlink:nth-of-type(3){display:none}.hero{grid-template-columns:190px minmax(0,1fr)}.lab{grid-template-columns:275px minmax(0,1fr)}.metrics{grid-template-columns:repeat(2,1fr)}.viz-grid{grid-template-columns:1fr}}
+@media(max-width:720px){body{padding:8px 6px 25px}.device{border-width:6px;border-radius:25px}.topbar{grid-template-columns:1fr auto;padding:0 14px;min-height:56px}.topbar .navlink{display:none}.topbar .pill{padding:9px 12px}.hero{grid-template-columns:1fr;min-height:auto}.rail{display:none}.stage{min-height:590px}.hero-title{left:5%;top:33px;font-size:clamp(52px,13vw,90px)}.hero-title .line2{margin-left:7%}.chip-art{width:80%;height:350px;left:50%;top:53%}.hero-sub{top:auto;bottom:115px;right:5%;max-width:155px;font-size:10px}.stage-foot{bottom:18px;left:5%;right:5%}.stage-foot strong{font-size:clamp(27px,8vw,43px)}.core-tag{left:0;bottom:14%}.temp-sticker{right:0;top:24%}.manifesto{margin:12px 9px 0;padding:27px 21px;border-radius:20px 20px 0 0}.manifesto h2{font-size:clamp(34px,10vw,54px)}.section{padding:52px 15px}.section-head{display:block}.section-head p{margin-top:15px}.lab{grid-template-columns:1fr}.number-grid{gap:8px}.metrics{grid-template-columns:1fr 1fr}.viz-grid{grid-template-columns:1fr}.strip-grid{grid-template-columns:1fr}.strip-item,.strip-item:not(:first-child){padding:14px 0;border-right:0;border-bottom:1px solid var(--line)}.strip-item:last-child{border-bottom:0}.math-layout,.data-grid{grid-template-columns:1fr}.footer{padding:20px 15px;flex-wrap:wrap}}
+@media print{body{background:white;padding:0}.device{border:0;border-radius:0;box-shadow:none;max-width:none}.topbar,.controls .button-row,.run,.pill{display:none!important}.hero{min-height:430px}.stage{min-height:430px}.section{break-inside:avoid}.viz-card,.metric,.math-card{break-inside:avoid}.footer{color:#444}}
+
+.device-comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 13px}
+.device-shot{background:#161619;border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0;overflow:hidden}
+.device-shot-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.device-shot-head strong{font-size:13px;letter-spacing:-.03em}
+.device-shot-head span{font:9px var(--mono);color:#aaa}
+.device-shot canvas{width:100%;height:auto;display:block;background:#101115;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
+.device-shot-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:9px;font:9px var(--mono);color:#aaa;flex-wrap:wrap}
+.device-shot-foot b{font-size:14px;color:#f7f5ee;letter-spacing:-.04em}
+.device-shot.after{border-color:rgba(217,255,67,.42);box-shadow:inset 0 0 0 1px rgba(217,255,67,.08)}
+.device-shot.after .device-shot-head span{color:var(--lime)}
+.device-description{margin:0 0 12px;color:#b2b1b7;font-size:10px;line-height:1.5}
+.device-insight{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:9px;padding:10px 12px;border:1px solid rgba(217,255,67,.2);border-radius:9px;background:rgba(217,255,67,.055);font:9px var(--mono);color:#c5c4ca}
+.device-insight strong{color:var(--lime);font-size:11px}
+.device-mini-tag{display:inline-flex;align-items:center;gap:6px;color:#aaa;font:9px var(--mono)}
+.device-mini-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--orange);display:inline-block}
+.octave-panel{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;align-items:stretch}
+.octave-code{background:#111216;border:1px solid var(--line);border-radius:14px;padding:17px;color:#d9ff43;font:10px/1.8 var(--mono);overflow:auto;white-space:pre-wrap}
+.octave-actions{display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:#202025;border:1px solid var(--line);border-radius:14px;padding:18px}
+.octave-actions p{font-size:10px;line-height:1.6;color:#b1b0b6;margin:8px 0}
+.download-octave{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;background:var(--lime);color:#171719;border-radius:9px;padding:13px 14px;font-size:11px;font-weight:700}
+@media(max-width:720px){.device-comparison{grid-template-columns:1fr}.octave-panel{grid-template-columns:1fr}.device-shot{padding:10px}}
+
+
+/* ============================================================
+   SCROLL ANIMATIONS (added)
+   Everything is gated behind html.js-anim so the page still
+   works if JavaScript is off, and behind prefers-reduced-motion.
+   ============================================================ */
+.scroll-progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--orange),var(--lime),var(--cyan));z-index:100;pointer-events:none;box-shadow:0 0 12px rgba(217,255,67,.45)}
+
+/* reveal base state */
+html.js-anim .rv{opacity:0;transform:translate3d(0,38px,0) scale(.985);filter:blur(5px);
+  transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .8s ease;
+  transition-delay:var(--d,0ms);will-change:opacity,transform}
+html.js-anim .rv.rv-left{transform:translate3d(-48px,0,0)}
+html.js-anim .rv.rv-right{transform:translate3d(48px,0,0)}
+html.js-anim .rv.rv-zoom{transform:scale(.9)}
+html.js-anim .rv.in{opacity:1;transform:none;filter:none}
+
+/* section headings: lines slide up from a mask, accent dot pops */
+html.js-anim .section-head h2{overflow:hidden;padding-bottom:.06em}
+html.js-anim .section-head h2 .hl{display:block;transform:translateY(105%);transition:transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0ms)}
+html.js-anim .section-head.in h2 .hl{transform:none}
+html.js-anim .section-head h2 .hl-dot{display:inline-block;transform:scale(0);transition:transform .6s cubic-bezier(.3,1.8,.5,1) .55s}
+html.js-anim .section-head.in h2 .hl-dot{transform:scale(1)}
+.section-head .eyebrow{position:relative;display:inline-block}
+.section-head .eyebrow:after{content:"";position:absolute;left:0;bottom:-6px;height:1px;width:100%;background:var(--lime);transform:scaleX(0);transform-origin:0 50%;transition:transform 1s ease .3s}
+.section-head.in .eyebrow:after{transform:scaleX(1)}
+
+/* manifesto: card rises, headline words fill in */
+html.js-anim .manifesto{clip-path:inset(14% 0 0 0 round 28px 28px 0 0);opacity:0;transform:translateY(60px);transition:clip-path 1.1s cubic-bezier(.2,.8,.2,1),opacity .8s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+html.js-anim .manifesto.in{clip-path:inset(0 0 0 0 round 28px 28px 0 0);opacity:1;transform:none}
+.manifesto .w{display:inline-block;transition:opacity .35s linear,color .35s linear}
+html.js-anim .manifesto .w{opacity:.14}
+html.js-anim .manifesto .w.on{opacity:1}
+
+/* hero: independent translate/opacity so the chip's own float keyframes still run */
+.hero-title,.hero-sub,.chip-art,.temp-sticker,.lime-sticker,.core-tag,.stage-foot{will-change:translate,opacity}
+@keyframes heroIn{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes stickerPop{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
+html.js-anim .hero-title{animation:heroIn 1s cubic-bezier(.2,.8,.2,1) .1s backwards}
+html.js-anim .hero-title .line2{display:block;animation:heroIn 1s cubic-bezier(.2,.8,.2,1) .28s backwards}
+html.js-anim .hero-sub{animation:heroIn .9s ease .6s backwards}
+html.js-anim .temp-sticker{animation:stickerPop .7s cubic-bezier(.3,1.6,.5,1) .85s backwards}
+html.js-anim .lime-sticker{animation:stickerPop .7s cubic-bezier(.3,1.6,.5,1) 1s backwards}
+html.js-anim .core-tag{animation:stickerPop .7s cubic-bezier(.3,1.6,.5,1) 1.15s backwards}
+.lime-sticker .spin,.lime-mark{animation:spinSlow 12s linear infinite}
+@keyframes spinSlow{to{rotate:360deg}}
+
+/* rail orbit rings drift; big lime asterisk spins */
+.orbit i{animation:orbitPulse 4s ease-in-out infinite}
+.orbit i:nth-child(2){animation-delay:.3s}.orbit i:nth-child(3){animation-delay:.6s}.orbit i:nth-child(4){animation-delay:.9s}
+@keyframes orbitPulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* active nav link (scroll-spy) */
+.navlink{position:relative;transition:color .25s,background .25s}
+.navlink:after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:2px;background:var(--lime);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s ease}
+.navlink.active{color:var(--lime)}.navlink.active:after{transform:scaleX(1)}
+
+/* gentle lift on hover for revealed cards (after reveal finishes) */
+html.js-anim .rv.in.hoverable{transition:transform .35s ease,border-color .35s,box-shadow .35s}
+html.js-anim .rv.in.hoverable:hover{transform:translateY(-4px);border-color:rgba(217,255,67,.35);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+
+/* strip dividers draw in */
+.strip-grid{position:relative}
+.strip-grid:before{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--lime);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.strip-grid.in:before{transform:scaleX(1)}
+
+/* back-to-top */
+.to-top{position:fixed;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;border:0;background:var(--lime);color:#171719;font-size:18px;font-weight:700;opacity:0;transform:translateY(16px) scale(.8);pointer-events:none;transition:.3s;z-index:30;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.to-top.show{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{transform:translateY(-3px)}
+
+@media(prefers-reduced-motion:reduce){
+  html.js-anim .rv,html.js-anim .manifesto,html.js-anim .section-head h2 .hl,html.js-anim .section-head h2 .hl-dot{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;transition:none!important}
+  html.js-anim .manifesto .w{opacity:1!important}
+  html.js-anim .hero-title,html.js-anim .hero-title .line2,html.js-anim .hero-sub,html.js-anim .temp-sticker,html.js-anim .lime-sticker,html.js-anim .core-tag{animation:none!important}
+  .lime-mark,.orbit i{animation:none!important}
+}
+@media print{
+  html.js-anim .rv,html.js-anim .manifesto,html.js-anim .section-head h2 .hl,html.js-anim .section-head h2 .hl-dot{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}
+  html.js-anim .manifesto .w{opacity:1!important}
+  .scroll-progress,.to-top{display:none!important}
+}
+
+/* ============================================================
+   VIBRANT THEME + OCTAVE SECTION (added)
+   ============================================================ */
+:root{--violet:#9b6bff;--grad-hot:linear-gradient(90deg,#ff6538,#f08ac2,#9b6bff);--grad-cool:linear-gradient(90deg,#60d8df,#536eff,#9b6bff);--grad-all:linear-gradient(90deg,#ff6538,#ffb249,#d9ff43,#60d8df,#536eff,#f08ac2,#ff6538)}
+@keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes shine{to{background-position:300% 0}}
+@keyframes blobA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,-40px) scale(1.2)}}
+@keyframes blobB{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-70px,50px) scale(.9)}}
+@keyframes tick{to{transform:translateX(-50%)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(217,255,67,.45)}50%{box-shadow:0 0 0 9px rgba(217,255,67,0)}}
+
+body{background:linear-gradient(125deg,#ff6538,#f08ac2,#9b6bff,#536eff,#60d8df,#d9ff43);background-size:320% 320%;animation:bgShift 22s ease infinite}
+.device{box-shadow:0 30px 90px rgba(20,10,60,.45),0 0 0 1px rgba(255,255,255,.08),0 0 70px rgba(155,107,255,.28);background:radial-gradient(1100px 520px at 85% -5%,rgba(240,138,194,.16),transparent 60%),radial-gradient(900px 600px at 0% 30%,rgba(83,110,255,.16),transparent 60%),var(--ink)}
+.topbar{background:linear-gradient(90deg,rgba(255,101,56,.10),rgba(155,107,255,.08),rgba(96,216,223,.10));border-bottom:1px solid transparent;border-image:var(--grad-all) 1}
+.brand span{background:var(--grad-hot);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{background:linear-gradient(100deg,#d9ff43,#60d8df);animation:pulseGlow 2.6s ease-out infinite}
+.pill:hover{box-shadow:0 8px 28px rgba(96,216,223,.45)}
+.chip.hot{background:linear-gradient(100deg,#d9ff43,#60d8df);border-color:transparent}
+.chip:not(.hot){border-color:rgba(155,107,255,.55)}
+
+/* hero */
+.stage:after{width:680px;height:680px;background:radial-gradient(circle,rgba(255,101,56,.34),rgba(240,138,194,.20) 32%,rgba(83,110,255,.20) 52%,transparent 72%);filter:blur(18px)}
+.blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55;z-index:-1;pointer-events:none;mix-blend-mode:screen}
+.blob.b1{width:300px;height:300px;left:6%;top:38%;background:#ff6538;animation:blobA 11s ease-in-out infinite}
+.blob.b2{width:340px;height:340px;right:2%;top:2%;background:#9b6bff;animation:blobB 13s ease-in-out infinite}
+.blob.b3{width:240px;height:240px;right:20%;bottom:-6%;background:#60d8df;animation:blobA 15s ease-in-out infinite reverse}
+.hero-title .outline{color:transparent;-webkit-text-stroke:0;background:linear-gradient(90deg,#ff6538,#f08ac2,#d9ff43,#60d8df,#9b6bff,#ff6538);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 7s linear infinite}
+.hero-title{text-shadow:0 0 60px rgba(255,101,56,.25)}
+.core-tag{background:linear-gradient(120deg,#ff6538,#ffb249);box-shadow:8px 8px 0 #8e2d25,0 0 30px rgba(255,101,56,.5)}
+.temp-sticker{background:linear-gradient(135deg,#fff7d6,#ffd3e8)}
+.lime-sticker{background:linear-gradient(135deg,#d9ff43,#60d8df);box-shadow:0 0 28px rgba(217,255,67,.6)}
+.rail-block:nth-child(1){background:linear-gradient(180deg,rgba(255,101,56,.10),transparent)}
+.rail-block:nth-child(2){background:linear-gradient(180deg,rgba(155,107,255,.12),transparent)}
+.rail-bottom{background:linear-gradient(180deg,transparent,rgba(96,216,223,.10))}
+.stage-foot strong{background:linear-gradient(90deg,#fff,#ffd3e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ticker band */
+.ticker{margin:0;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(90deg,#ff6538,#f08ac2,#9b6bff,#536eff,#60d8df,#d9ff43);padding:11px 0;position:relative;z-index:6}
+.ticker-track{display:flex;width:max-content;animation:tick 34s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker span{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#171719;padding:0 26px;white-space:nowrap}
+.ticker span:nth-child(even){opacity:.75}
+.ticker i{font-style:normal;color:#171719;opacity:.55}
+
+/* manifesto */
+.manifesto{background:linear-gradient(135deg,#f6f4e8 0%,#fdeee2 45%,#ecf3ff 100%)}
+.manifesto h2 .asterisk{display:inline-block;animation:spinSlow 9s linear infinite}
+
+/* sections: per-section accent glow + gradient headings */
+.section{position:relative;overflow:hidden}
+.section:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(90px);opacity:.20;pointer-events:none;z-index:0;background:var(--sec,#d9ff43);top:-180px;right:-120px}
+.section>*{position:relative;z-index:1}
+#lab{--sec:#d9ff43}#math{--sec:#ff6538}#materials{--sec:#60d8df}#octave{--sec:#9b6bff}
+#math:before{left:-160px;right:auto}#materials:before{top:auto;bottom:-200px}
+.section-head h2{background:linear-gradient(95deg,#fff 40%,var(--sec));-webkit-background-clip:text;background-clip:text;color:transparent}
+.section-head h2 .hl{background:inherit;-webkit-background-clip:text;background-clip:text}
+.section-head h2 span[style*="color"]{-webkit-text-fill-color:currentColor}
+
+/* cards: gradient top bar + soft tinted fill */
+.controls,.viz-card,.math-card,.data-card{position:relative;overflow:hidden;background:linear-gradient(160deg,#25252c,#1b1b20)}
+.controls:before,.viz-card:before,.math-card:before,.data-card:before,.oct-card:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--grad-all);background-size:200% 100%;animation:shine 9s linear infinite}
+.math-card:nth-child(2n):before{background:var(--grad-cool);background-size:200% 100%}
+.data-card:nth-child(1){background:linear-gradient(160deg,rgba(217,255,67,.14),#1b1b20 70%)}
+.data-card:nth-child(2){background:linear-gradient(160deg,rgba(96,216,223,.16),#1b1b20 70%)}
+.data-card:nth-child(3){background:linear-gradient(160deg,rgba(240,138,194,.16),#1b1b20 70%)}
+.data-card .big{background:var(--grad-all);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+.metric:nth-child(1) strong{color:#ff8a5c}.metric:nth-child(2) strong{color:#60d8df}.metric:nth-child(3) strong{color:#d9ff43}
+.metric:nth-child(4) strong{color:#f08ac2}.metric:nth-child(5) strong{color:#9b6bff}.metric:nth-child(6) strong{color:#ffb249}
+.metric{background:linear-gradient(160deg,#27272e,#1d1d22)}
+.equation{border-left:3px solid var(--orange);background:linear-gradient(90deg,rgba(255,101,56,.10),#111216 40%)}
+.math-card:nth-child(2n) .equation{border-left-color:var(--cyan)}
+.run{background:linear-gradient(100deg,#d9ff43,#8ff0b0,#60d8df);box-shadow:0 8px 24px rgba(96,216,223,.25)}
+.strip-item b{color:var(--lime)}.strip-item:nth-child(2) b{color:var(--cyan)}.strip-item:nth-child(3) b{color:var(--pink)}
+.device-shot.after{box-shadow:inset 0 0 0 1px rgba(217,255,67,.12),0 0 40px rgba(217,255,67,.10)}
+.device-shot:not(.after){border-color:rgba(255,101,56,.38)}
+.footer{background:linear-gradient(90deg,rgba(255,101,56,.10),rgba(155,107,255,.10),rgba(96,216,223,.10))}
+
+/* ---------------- OCTAVE SECTION ---------------- */
+.oct-card{position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,#25252c,#1b1b20);border-radius:17px;padding:20px}
+.oct-block{margin-top:44px}
+.oct-h{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 0 16px;flex-wrap:wrap}
+.oct-h h3{margin:8px 0 0;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.06em;line-height:.95}
+.oct-h p{margin:0;max-width:360px;font-size:10.5px;line-height:1.55;color:#aaaab0}
+.oct-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.oct-stat{border-radius:16px;padding:18px 16px;border:1px solid var(--line);position:relative;overflow:hidden}
+.oct-stat:nth-child(1){background:linear-gradient(140deg,rgba(255,101,56,.30),rgba(255,101,56,.04))}
+.oct-stat:nth-child(2){background:linear-gradient(140deg,rgba(217,255,67,.26),rgba(217,255,67,.03))}
+.oct-stat:nth-child(3){background:linear-gradient(140deg,rgba(96,216,223,.28),rgba(96,216,223,.03))}
+.oct-stat:nth-child(4){background:linear-gradient(140deg,rgba(155,107,255,.32),rgba(155,107,255,.04))}
+.oct-stat b{display:block;font-size:clamp(34px,4.6vw,56px);letter-spacing:-.08em;line-height:.9}
+.oct-stat span{display:block;margin-top:9px;font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#d0d0d5}
+
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:pp}
+.pipe-step{border-radius:14px;padding:14px 14px 13px;background:#1f1f25;border:1px solid var(--line);position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
+.pipe-step:hover{transform:translateY(-4px);border-color:var(--c)}
+.pipe-step:before{counter-increment:pp;content:counter(pp,decimal-leading-zero);font:700 22px var(--mono);color:var(--c);display:block;letter-spacing:-.04em}
+.pipe-step:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--c);opacity:.9}
+.pipe-step b{display:block;font-size:12px;letter-spacing:-.03em;margin:7px 0 4px}
+.pipe-step span{display:block;font-size:9.5px;line-height:1.45;color:#a9a8b0}
+.pipe-step code{display:inline-block;margin-top:8px;font:9px var(--mono);color:var(--c);background:rgba(255,255,255,.06);padding:3px 6px;border-radius:5px}
+.pipe-step.p1{--c:#ff8a5c}.pipe-step.p2{--c:#d9ff43}.pipe-step.p3{--c:#60d8df}.pipe-step.p4{--c:#f08ac2}.pipe-step.p5{--c:#9b6bff}
+
+.explorer{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#131318}
+.oct-tabs{display:flex;gap:2px;overflow-x:auto;background:#1b1b21;padding:8px 8px 0;border-bottom:1px solid var(--line)}
+.oct-tab{border:0;background:transparent;color:#a8a7ae;font:10px var(--mono);padding:10px 14px;border-radius:9px 9px 0 0;white-space:nowrap;position:relative}
+.oct-tab:hover{color:#fff;background:rgba(255,255,255,.05)}
+.oct-tab.on{color:#171719;background:linear-gradient(100deg,#d9ff43,#60d8df);font-weight:500}
+.oct-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:#17171c}
+.oct-bar p{margin:0;font-size:10.5px;color:#b6b5bb;line-height:1.5;max-width:640px}
+.oct-bar .btns{display:flex;gap:8px}
+.oct-code{margin:0;padding:16px 18px;max-height:440px;overflow:auto;font:11px/1.7 var(--mono);color:#e7e6df;white-space:pre;tab-size:2;background:#101014}
+.oct-code .c{color:#7d8aa8;font-style:italic}.oct-code .s{color:#ffb86b}.oct-code .k{color:#f08ac2}.oct-code .n{color:#60d8df}
+.oct-meta{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--line);font:9px var(--mono);color:#8d8c95;background:#17171c}
+
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gal-item{border:1px solid var(--line);border-radius:15px;padding:12px;background:#1b1b21;position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
+.gal-item:hover{transform:translateY(-4px);border-color:var(--c)}
+.gal-item:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.gal-item canvas{width:100%;height:auto;display:block;border-radius:9px;background:#0f1014;border:1px solid rgba(255,255,255,.07)}
+.gal-item b{display:block;font-size:11.5px;margin:10px 0 3px;letter-spacing:-.03em}
+.gal-item b em{font:normal 9px var(--mono);color:var(--c);margin-right:7px}
+.gal-item span{display:block;font-size:9.5px;line-height:1.45;color:#a9a8b0}
+.gal-item code{display:inline-block;margin-top:7px;font:8.5px var(--mono);color:#8e8d96}
+.gal-item.g1{--c:#ff8a5c}.gal-item.g2{--c:#d9ff43}.gal-item.g3{--c:#60d8df}.gal-item.g4{--c:#8ff0b0}.gal-item.g5{--c:#f08ac2}.gal-item.g6{--c:#9b6bff}.gal-item.g7{--c:#ffb249}
+.gal-note{display:flex;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,.22);border-radius:15px;padding:16px;font:10px/1.6 var(--mono);color:#c2c1c8;text-align:center;background:rgba(155,107,255,.07)}
+
+.map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.map-card{border:1px solid var(--line);border-radius:15px;padding:16px;background:#1d1d23}
+.map-card .eyebrow{color:var(--cyan)}
+.map-card .eq{display:block;margin:10px 0 8px;color:var(--lime);font:11.5px/1.6 var(--mono);overflow-wrap:anywhere}
+.map-card code.m{display:block;background:#101014;border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--pink);border-radius:8px;padding:10px 11px;font:10px/1.6 var(--mono);color:#ffd3e8;overflow-wrap:anywhere}
+.map-card p{margin:9px 0 0;font-size:9.5px;line-height:1.5;color:#a9a8b0}
+
+.tests{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.test{border:1px solid rgba(143,240,176,.35);border-radius:15px;padding:15px;background:linear-gradient(160deg,rgba(143,240,176,.12),#1b1b21 65%)}
+.test .ok{display:inline-block;font:700 9px var(--mono);letter-spacing:.12em;color:#10231a;background:#8ff0b0;border-radius:20px;padding:3px 9px}
+.test b{display:block;font-size:12px;margin:10px 0 5px;letter-spacing:-.03em;line-height:1.2}
+.test span{display:block;font:9.5px/1.5 var(--mono);color:#b9d8c6}
+.tbl{width:100%;border-collapse:collapse;font:10.5px var(--mono)}
+.tbl th{font-weight:400;text-align:left;color:#9c9ba3;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.07);color:#e9e8e1}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .bar{display:block;height:7px;border-radius:6px;background:linear-gradient(90deg,#60d8df,#d9ff43);margin-top:5px}
+.tbl tr:first-child .bar{background:linear-gradient(90deg,#ff6538,#ffb249)}
+.tbl-wrap{overflow-x:auto}
+.run-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}
+.term{background:#0d0d11;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.term-head{display:flex;gap:7px;padding:10px 13px;background:#17171c;border-bottom:1px solid var(--line)}
+.term-head i{width:9px;height:9px;border-radius:50%;background:#ff6538}.term-head i:nth-child(2){background:#ffb249}.term-head i:nth-child(3){background:#8ff0b0}
+.term pre{margin:0;padding:15px 16px;font:10.5px/1.75 var(--mono);color:#dcdbd3;white-space:pre-wrap;overflow-wrap:anywhere}
+.term pre .p{color:#60d8df}.term pre .c{color:#7d8aa8}.term pre .g{color:#8ff0b0}
+.tree{font:10.5px/1.75 var(--mono);color:#cfcfd4;margin:0;white-space:pre;overflow:auto}
+.tree .d{color:var(--lime)}.tree .f{color:#ffd3e8}.tree .c{color:#7d8aa8}
+.oct-note{margin-top:14px;padding:13px 15px;border-radius:12px;border:1px solid rgba(255,101,56,.4);background:rgba(255,101,56,.08);font-size:10px;line-height:1.6;color:#e8c9bd}
+.oct-note b{color:#ffb249}
+@media(max-width:1000px){.pipe{grid-template-columns:repeat(3,1fr)}.gal{grid-template-columns:repeat(2,1fr)}.tests{grid-template-columns:repeat(2,1fr)}.map-grid{grid-template-columns:1fr 1fr}.run-grid{grid-template-columns:1fr}.oct-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.pipe,.gal,.tests,.map-grid{grid-template-columns:1fr}.oct-code{font-size:10px}}
+@media(prefers-reduced-motion:reduce){body,.ticker-track,.blob,.pill,.hero-title .outline,.data-card .big,.controls:before,.viz-card:before,.math-card:before,.data-card:before,.oct-card:before,.manifesto h2 .asterisk{animation:none!important}}
+@media print{body{background:#fff!important;animation:none!important}.ticker,.blob{display:none!important}}
+
+/* replay hero intro: while the hero is off-screen the animation is cleared, so it restarts on return */
+html.js-anim.hero-off .hero-title,html.js-anim.hero-off .hero-title .line2,html.js-anim.hero-off .hero-sub,
+html.js-anim.hero-off .temp-sticker,html.js-anim.hero-off .lime-sticker,html.js-anim.hero-off .core-tag{animation:none;opacity:0}
+
+/* ============ DEVICE SCANNER (added) ============ */
+.scan-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:10px;padding:11px 12px;border-radius:10px;border:1px dashed rgba(96,216,223,.7);background:linear-gradient(100deg,rgba(96,216,223,.14),rgba(155,107,255,.14));color:#e9fbfc;font:600 11px var(--sans);letter-spacing:-.01em;transition:transform .2s,box-shadow .2s,border-color .2s}
+.scan-btn:hover{transform:translateY(-2px);border-color:#d9ff43;box-shadow:0 10px 26px rgba(96,216,223,.25)}
+.scan-btn svg{width:17px;height:17px;flex:none}
+.scan-ov{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(12,8,28,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.scan-ov.open{display:flex;animation:scFade .25s ease}
+@keyframes scFade{from{opacity:0}to{opacity:1}}
+@keyframes scRise{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
+.scan-dlg{width:min(1060px,100%);max-height:calc(100vh - 44px);overflow:auto;border-radius:24px;background:radial-gradient(700px 300px at 90% -10%,rgba(240,138,194,.20),transparent 60%),radial-gradient(600px 300px at 0% 100%,rgba(96,216,223,.16),transparent 60%),#18181d;border:1px solid transparent;background-clip:padding-box;position:relative;box-shadow:0 30px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1),0 0 70px rgba(155,107,255,.3);animation:scRise .4s cubic-bezier(.2,.8,.2,1)}
+.scan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 4px}
+.scan-head h3{margin:6px 0 0;font-size:clamp(24px,3vw,36px);letter-spacing:-.06em;line-height:.95}
+.scan-head p{margin:9px 0 0;font-size:10.5px;line-height:1.55;color:#b4b3ba;max-width:520px}
+.scan-x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#25252c;color:#fff;font-size:17px;flex:none}
+.scan-x:hover{background:#ff6538;border-color:#ff6538}
+.scan-tabs{display:flex;gap:6px;padding:14px 24px 0;flex-wrap:wrap}
+.scan-tab{border:1px solid var(--line);background:#202026;color:#c7c6cd;font:11px var(--mono);padding:9px 14px;border-radius:30px;transition:.2s}
+.scan-tab:hover{color:#fff;border-color:#60d8df}
+.scan-tab.on{background:linear-gradient(100deg,#d9ff43,#60d8df);color:#171719;border-color:transparent;font-weight:500}
+.scan-body{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;padding:16px 24px 22px}
+.scan-left,.scan-right{min-width:0}
+.scan-view{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#0b0b0f;border:1px solid rgba(255,255,255,.12)}
+.scan-view video,.scan-view canvas.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan-view canvas.shot{display:none}
+.scan-view.frozen canvas.shot{display:block}
+.scan-view.frozen video{visibility:hidden}
+.scan-corner{position:absolute;width:34px;height:34px;border:3px solid #d9ff43;pointer-events:none;border-radius:6px;filter:drop-shadow(0 0 8px rgba(217,255,67,.6))}
+.scan-corner.tl{left:16px;top:16px;border-right:0;border-bottom:0}.scan-corner.tr{right:16px;top:16px;border-left:0;border-bottom:0}
+.scan-corner.bl{left:16px;bottom:16px;border-right:0;border-top:0}.scan-corner.br{right:16px;bottom:16px;border-left:0;border-top:0}
+.scan-line{position:absolute;left:8%;right:8%;top:10%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#60d8df,#d9ff43,#60d8df,transparent);box-shadow:0 0 22px 4px rgba(96,216,223,.55);opacity:0;pointer-events:none}
+.scan-view.live .scan-line,.scan-view.busy .scan-line{opacity:1;animation:scSweep 2.6s ease-in-out infinite}
+.scan-view.busy .scan-line{animation-duration:1.1s}
+@keyframes scSweep{0%,100%{top:10%}50%{top:88%}}
+.scan-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px;text-align:center;font:11px/1.6 var(--mono);color:#cfcfd6;background:rgba(11,11,15,.82)}
+.scan-msg[hidden]{display:none}
+.scan-msg b{font:700 14px var(--sans);color:#fff;letter-spacing:-.02em}
+.scan-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:9.5px var(--mono);letter-spacing:.08em;color:#fff;text-shadow:0 1px 6px #000;pointer-events:none}
+.scan-actions{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.scan-cap{flex:1;min-width:160px;display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:11px;padding:13px 16px;background:linear-gradient(100deg,#d9ff43,#8ff0b0,#60d8df);color:#171719;font:700 12px var(--sans);transition:transform .2s,box-shadow .2s}
+.scan-cap:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(96,216,223,.35)}
+.scan-cap:disabled{opacity:.5;transform:none;box-shadow:none}
+.scan-sec{border:1px solid var(--line);background:#25252c;color:#fff;border-radius:11px;padding:12px 14px;font:11px var(--mono)}
+.scan-sec:hover{border-color:#60d8df}
+.scan-drop{display:none;aspect-ratio:4/3;border:2px dashed rgba(96,216,223,.55);border-radius:18px;background:rgba(96,216,223,.06);flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;font:11px/1.6 var(--mono);color:#cfd8da;cursor:pointer;transition:.2s}
+.scan-drop.over,.scan-drop:hover{border-color:#d9ff43;background:rgba(217,255,67,.08)}
+.scan-drop b{font:700 15px var(--sans);color:#fff}
+.scan-q{display:none;border:1px solid var(--line);border-radius:18px;background:#1c1c22;padding:20px}
+.scan-q h4{margin:6px 0 14px;font-size:22px;letter-spacing:-.05em;line-height:1.05}
+.scan-opt{display:block;width:100%;text-align:left;margin-top:8px;border:1px solid var(--line);background:#25252c;color:#fff;border-radius:12px;padding:13px 14px;font:12px/1.4 var(--sans);transition:.2s}
+.scan-opt:hover{border-color:#d9ff43;background:#2d2d36;transform:translateX(4px)}
+.scan-opt small{display:block;margin-top:3px;font:9.5px var(--mono);color:#9c9ba4}
+.scan-back{margin-top:14px;border:0;background:none;color:#60d8df;font:10px var(--mono);text-decoration:underline}
+.scan-steps{display:flex;gap:5px;margin-bottom:8px}.scan-steps i{height:4px;flex:1;border-radius:4px;background:#34343c}.scan-steps i.on{background:linear-gradient(90deg,#d9ff43,#60d8df)}
+.scan-view,.scan-drop,.scan-q{display:none}
+.scan-ov[data-tab="camera"] .scan-view{display:block}
+.scan-ov[data-tab="upload"] .scan-view.frozen,.scan-ov[data-tab="upload"] .scan-view.busy{display:block}
+.scan-ov[data-tab="upload"] .scan-drop{display:flex}
+.scan-ov[data-tab="upload"] .scan-view.frozen~.scan-drop,.scan-ov[data-tab="upload"] .scan-view.busy~.scan-drop{display:none}
+.scan-ov[data-tab="ask"] .scan-q{display:block}
+.scan-ov[data-tab="camera"] .scan-camonly{display:flex}.scan-camonly{display:none}
+.scan-hint{display:none}.scan-ov[data-tab="camera"] .scan-view:not(.frozen) .scan-hint{display:block}
+.scan-empty{border:1px dashed rgba(255,255,255,.2);border-radius:16px;padding:22px;font:11px/1.7 var(--mono);color:#bdbcc4;background:rgba(255,255,255,.03)}
+.scan-empty b{display:block;font:700 15px var(--sans);color:#fff;margin-bottom:8px;letter-spacing:-.03em}
+.scan-empty ul{margin:10px 0 0;padding-left:18px}.scan-empty li{margin:5px 0}
+.sc-card{display:grid;grid-template-columns:52px 1fr;gap:13px;padding:15px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,#25252c,#1c1c21);margin-bottom:10px;animation:scRise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*110ms);position:relative;overflow:hidden}
+.sc-card.best{border-color:#d9ff43;box-shadow:0 0 0 1px rgba(217,255,67,.25),0 14px 40px rgba(217,255,67,.10)}
+.sc-card.best:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--grad-all);background-size:200% 100%;animation:shine 8s linear infinite}
+.sc-ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,rgba(255,101,56,.30),rgba(155,107,255,.30))}
+.sc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc-top b{font-size:15px;letter-spacing:-.04em}
+.sc-top em{font:normal 9px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:20px;background:#34343c;color:#d5d4da;white-space:nowrap}
+.sc-card.best .sc-top em{background:#d9ff43;color:#171719;font-weight:500}
+.sc-bar{height:5px;border-radius:5px;background:#34343c;margin:9px 0 10px;overflow:hidden}
+.sc-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ff6538,#d9ff43,#60d8df);transform-origin:0 50%;animation:scGrow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*110ms + 200ms)}
+@keyframes scGrow{from{transform:scaleX(0)}}
+.sc-card p{margin:0 0 6px;font-size:10.5px;line-height:1.55;color:#bdbcc4}
+.sc-card p b{color:#fff}
+.sc-use{margin-top:6px;border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(100deg,#d9ff43,#60d8df);color:#171719;font:700 11px var(--sans);transition:transform .2s,box-shadow .2s}
+.sc-card:not(.best) .sc-use{background:#2f2f37;color:#fff;border:1px solid var(--line)}
+.sc-use:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(96,216,223,.3)}
+.sc-seen{margin:2px 0 12px;font:9.5px/1.7 var(--mono);color:#a6a5ad;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.sc-seen b{color:#d9ff43;font-weight:500}.sc-seen .warn{color:#ffb249}
+.sc-more{margin-top:6px;font:10px var(--mono);color:#a6a5ad}
+.sc-more summary{cursor:pointer;color:#60d8df;padding:6px 0}
+.sc-chips{display:flex;flex-wrap:wrap;gap:7px;padding-top:8px}
+.sc-chip{border:1px solid var(--line);background:#25252c;color:#fff;border-radius:30px;padding:8px 12px;font:10.5px var(--mono)}
+.sc-chip:hover{border-color:#d9ff43}
+.scan-priv{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font:9.5px/1.6 var(--mono);color:#9c9ba4}
+.scan-priv svg{width:15px;height:15px;flex:none;color:#8ff0b0;margin-top:1px}
+body.scan-lock{overflow:hidden}
+.scan-actions[hidden]{display:none}
+@media(max-width:860px){.scan-body{grid-template-columns:1fr}.scan-ov{padding:0}.scan-dlg{max-height:100vh;height:100vh;border-radius:0}}
+@media(prefers-reduced-motion:reduce){.scan-line,.sc-card,.sc-bar i,.scan-dlg,.scan-ov.open{animation:none!important}.scan-view.live .scan-line{opacity:.0}}
+</style>
+</head>
+<body>
+<div class="device">
+  <header class="topbar">
+    <a class="brand" href="#top">ELECTRO<span>THERM</span><sup style="font:8px var(--mono);color:#888">®</sup></a>
+    <a class="navlink" href="#lab">Thermal lab <small>01</small></a>
+    <a class="navlink" href="#math">Math engine <small>02</small></a>
+    <a class="navlink" href="#materials">Materials <small>03</small></a>
+    <a class="navlink" href="#octave">Octave <small>04</small></a>
+    <button class="pill" onclick="document.querySelector('#lab').scrollIntoView({behavior:'smooth'})">Enter the lab ↗</button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <aside class="rail">
+        <div class="rail-block">
+          <div class="eyebrow">Not just hot.<br>Understand why.</div>
+          <div class="chips" style="margin-top:17px"><span class="chip">Heat flow</span><span class="chip">FDM</span><span class="chip">Gradients</span><span class="chip hot">2D model</span><span class="chip hot">Live solve</span></div>
+        </div>
+        <div class="rail-block">
+          <div class="orbit"><i></i><i></i><i></i><i></i></div>
+          <h3>Every hotspot has a story.</h3>
+          <p class="rail-copy">Follow the heat, inspect the temperature slope, and test how material and cooling change the result.</p>
+        </div>
+        <div class="rail-bottom">
+          <div class="globe">◎</div>
+          <h3 style="margin:0 0 8px;font-size:16px;letter-spacing:-.05em">Built on equations.</h3>
+          <p class="rail-copy">A mathematical playground for conduction, internal heat generation and thermal design.</p>
+        </div>
+      </aside>
+
+      <div class="stage">
+        <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+        <h1 class="hero-title">THE SHAPE<span class="line2">OF <span class="outline">HEAT.</span></span></h1>
+        <p class="hero-sub">A different way to see thermal behaviour. Find the hotspot, follow the gradient, change the outcome.</p>
+        <div class="chip-art" aria-hidden="true">
+          <div class="chip-pins"></div><div class="chip-board"></div><div class="chip-ring"></div>
+          <i class="chip-screw s1"></i><i class="chip-screw s2"></i><i class="chip-screw s3"></i><i class="chip-screw s4"></i>
+          <div class="core-tag">THERMAL<br>CORE / 02</div>
+        </div>
+        <div class="temp-sticker">MODEL PEAK<br><b id="heroPeak" style="font-size:20px">— °C</b></div>
+        <div class="lime-sticker">✳</div>
+        <div class="stage-foot">
+          <div class="barcode"><span style="font-size:24px">◎</span><span class="barcode-lines"></span><span>ET—026 / FDM</span></div>
+          <strong><span class="lime-mark">✳</span>HEAT HAS<br>A PATTERN.</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>∂T/∂x</span><span><i>✳</i></span><span>FINITE DIFFERENCE</span><span><i>✳</i></span><span>HOTSPOT</span><span><i>✳</i></span><span>GNU OCTAVE</span><span><i>✳</i></span><span>∂T/∂y</span><span><i>✳</i></span><span>SOR SOLVER</span><span><i>✳</i></span><span>COOLING</span><span><i>✳</i></span><span>LAPTOP</span><span><i>✳</i></span><span>GPU</span><span><i>✳</i></span><span>SMARTPHONE</span><span><i>✳</i></span><span>MOTHERBOARD</span><span><i>✳</i></span><span>CIRCUIT BOARD</span><span><i>✳</i></span><span>CPU</span><span><i>✳</i></span><span>HEAT HAS A PATTERN</span><span><i>✳</i></span><span>∇²T</span><span><i>✳</i></span><span>∂T/∂x</span><span><i>✳</i></span><span>FINITE DIFFERENCE</span><span><i>✳</i></span><span>HOTSPOT</span><span><i>✳</i></span><span>GNU OCTAVE</span><span><i>✳</i></span><span>∂T/∂y</span><span><i>✳</i></span><span>SOR SOLVER</span><span><i>✳</i></span><span>COOLING</span><span><i>✳</i></span><span>LAPTOP</span><span><i>✳</i></span><span>GPU</span><span><i>✳</i></span><span>SMARTPHONE</span><span><i>✳</i></span><span>MOTHERBOARD</span><span><i>✳</i></span><span>CIRCUIT BOARD</span><span><i>✳</i></span><span>CPU</span><span><i>✳</i></span><span>HEAT HAS A PATTERN</span><span><i>✳</i></span><span>∇²T</span><span><i>✳</i></span></div></div>
+
+    <section class="manifesto">
+      <h2>BUILT <span class="asterisk">✳</span> TO SEE<br>WHAT THE EYE <span style="color:var(--orange)">CAN'T.</span></h2>
+      <p>Temperature is more than one number. It is a field that changes with position, material, geometry and cooling.</p>
+    </section>
+
+    <section class="section" id="lab">
+      <div class="section-head">
+        <div><div class="eyebrow">01 / Interactive workspace</div><h2>RUN THE<br>THERMAL LAB<span style="color:var(--lime)">.</span></h2></div>
+        <p>Set the operating conditions, solve the temperature field, then switch the map to inspect horizontal and vertical temperature gradients.</p>
+      </div>
+      <div class="lab">
+        <section class="controls">
+          <div class="card-kicker">Input deck / steady-state solver</div>
+          <h3>Set the conditions.</h3>
+          <div class="control">
+            <div class="control-head"><label for="preset">Device profile</label><span class="device-mini-tag">DEVICE PRESET</span></div>
+            <select id="preset" class="select">
+              <option value="phone">Smartphone · 8 W</option>
+              <option value="laptop" selected>Laptop · 85 W</option>
+              <option value="motherboard">Desktop motherboard · 120 W</option>
+              <option value="circuit">Circuit board · 25 W</option>
+              <option value="gpu">Graphics card · 180 W</option>
+              <option value="cpu">CPU module · 95 W</option>
+              <option value="power">Power electronics board · 45 W</option>
+              <option value="custom">Custom setup</option>
+            </select>
+            <button class="scan-btn" id="scanOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-1.8A1 1 0 0 1 9.5 4h5a1 1 0 0 1 .8.2L16.5 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.4"/></svg>Not sure what it is? Scan your device</button>
+          </div>
+          <div class="control">
+            <div class="control-head"><label for="power">Electrical power</label><output id="powerOut">65 W</output></div>
+            <input id="power" type="range" min="1" max="250" value="85" step="1" />
+          </div>
+          <div class="control">
+            <div class="control-head"><label for="fraction">Power converted to heat</label><output id="fractionOut">90%</output></div>
+            <input id="fraction" type="range" min="40" max="100" value="90" step="5" />
+          </div>
+          <div class="control">
+            <div class="control-head"><label for="cooling">Cooling intensity</label><output id="coolingOut">65% · h 120.8</output></div>
+            <input id="cooling" type="range" min="0" max="100" value="65" step="1" />
+          </div>
+          <div class="control">
+            <div class="control-head"><label for="ambient">Ambient temperature</label><output id="ambientOut">24 °C</output></div>
+            <input id="ambient" type="range" min="10" max="45" value="24" step="1" />
+          </div>
+          <div class="control">
+            <div class="control-head"><label for="material">Component material</label></div>
+            <select id="material" class="select"><option value="aluminium">Aluminium · k 205</option><option value="copper">Copper · k 385</option><option value="silicon">Silicon · k 130</option><option value="fr4">FR-4 laminate · k 0.3</option><option value="pcb" selected>PCB assembly · effective k 18</option></select>
+          </div>
+          <div class="control">
+            <div class="control-head"><label for="source">Heat-source pattern</label></div>
+            <select id="source" class="select"><option value="hotspot">Device-specific component hotspots</option><option value="uniform">Uniform component heating</option></select>
+          </div>
+          <div class="control">
+            <div class="control-head"><label>Component geometry / mm</label></div>
+            <div class="number-grid">
+              <div class="number-wrap"><label for="width">Width</label><input class="number" id="width" type="number" min="20" max="350" value="300" step="5"></div>
+              <div class="number-wrap"><label for="height">Height</label><input class="number" id="height" type="number" min="20" max="300" value="205" step="5"></div>
+              <div class="number-wrap"><label for="thickness">Thickness</label><input class="number" id="thickness" type="number" min="1" max="10" value="4.5" step="0.5"></div>
+              <div class="number-wrap"><label for="mesh">Grid points</label><select class="select" id="mesh"><option value="25">25 × 25</option><option value="33">33 × 33</option><option value="41" selected>41 × 41</option><option value="49">49 × 49</option></select></div>
+            </div>
+          </div>
+          <button class="run" id="runBtn"><span>Run heat analysis</span><span>↗</span></button>
+          <div class="button-row"><button class="secondary-btn" id="resetBtn">↺ Reset</button><button class="secondary-btn" id="csvBtn">↓ Export CSV</button><button class="secondary-btn" id="pngBtn">↓ Save map</button><button class="secondary-btn" id="printBtn">Print report</button></div>
+          <p class="muted-small" style="line-height:1.5;margin:14px 0 0">Device profiles are simplified 2D equivalent plates. Component hotspots are approximated by weighted Gaussian heat sources; broad-face cooling is represented by an effective convection sink.</p>
+        </section>
+
+        <div class="viz-stack">
+          <div class="metrics">
+            <div class="metric"><span>Peak temperature</span><strong id="peakMetric">—</strong><em>°C · selected cooling</em></div>
+            <div class="metric"><span>Average temperature</span><strong id="averageMetric">—</strong><em>°C · full grid</em></div>
+            <div class="metric"><span>Cooling impact</span><strong id="dropMetric">—</strong><em>°C vs low-cooling baseline</em></div>
+            <div class="metric"><span>Peak gradient</span><strong id="gradientMetric">—</strong><em>°C / mm</em></div>
+            <div class="metric"><span>Solver sweeps</span><strong id="iterMetric">—</strong><em>successive over-relaxation</em></div>
+            <div class="metric"><span>PDE residual</span><strong id="residualMetric">—</strong><em>W / m³ · interior max</em></div>
+          </div>
+          <section class="viz-card" style="margin-bottom:13px">
+            <div class="viz-title"><h4>Device thermal images / before → after</h4><span class="legend" id="deviceNameLabel">LAPTOP / TOP VIEW</span></div>
+            <p class="device-description" id="deviceDescription">Simplified laptop chassis view with thermal energy concentrated around processor and graphics zones. Hotspot positions are visual markers for the 2D equivalent-plate model.</p>
+            <div class="device-comparison">
+              <article class="device-shot">
+                <div class="device-shot-head"><strong>01 / BEFORE</strong><span>LOW COOLING · BASELINE</span></div>
+                <canvas id="beforeDevice" width="620" height="360" aria-label="Device thermal image before cooling improvement"></canvas>
+                <div class="device-shot-foot"><span>PEAK TEMPERATURE</span><b id="beforeDevicePeak">— °C</b></div>
+              </article>
+              <article class="device-shot after">
+                <div class="device-shot-head"><strong>02 / AFTER</strong><span>SELECTED COOLING</span></div>
+                <canvas id="afterDevice" width="620" height="360" aria-label="Device thermal image after cooling improvement"></canvas>
+                <div class="device-shot-foot"><span>PEAK TEMPERATURE</span><b id="afterDevicePeak">— °C</b></div>
+              </article>
+            </div>
+            <div class="device-insight"><span>PEAK TEMPERATURE REDUCTION WITH SELECTED COOLING</span><strong id="deviceCoolingGain">— °C</strong></div>
+          </section>
+          <div class="viz-grid">
+            <section class="viz-card">
+              <div class="viz-title"><h4>Temperature field</h4><span class="legend" id="mapLegend">°C / AFTER</span></div>
+              <div class="heat-wrap"><canvas id="heatmap" width="680" height="430" aria-label="Thermal heatmap"></canvas><div class="heat-label" id="heatLabel">X–Y SURFACE / TEMPERATURE DISTRIBUTION</div></div>
+              <div class="scale"><span id="scaleLow">COOL</span><div class="scale-bar" id="scaleBar"></div><span id="scaleHigh">HOT</span></div>
+              <div class="control-head" style="margin-top:14px"><label for="mapMode">Visualise field</label><select id="mapMode" class="select" style="width:auto;min-width:190px"><option value="temperature">Temperature · T(x,y)</option><option value="dx">Horizontal slope · ∂T/∂x</option><option value="dy">Vertical slope · ∂T/∂y</option><option value="gradient">Gradient magnitude · |∇T|</option><option value="source">Heat generation · Q(x,y)</option></select></div>
+              <div class="status-row"><span id="hotspotText">HOTSPOT: —</span><span id="modelStatus">SOLVER READY</span></div>
+            </section>
+            <section class="viz-card">
+              <div class="viz-title"><h4>Centerline profile</h4><span class="legend">°C</span></div>
+              <canvas id="profileChart" width="440" height="260" aria-label="Centerline temperature comparison"></canvas>
+              <div class="chart-legend"><span><i class="dot" style="background:#ff754b"></i>LOW COOLING</span><span><i class="dot" style="background:#d9ff43"></i>SELECTED</span></div>
+              <div class="chart-note">Horizontal distance through the component centre →</div>
+              <div class="viz-title" style="margin:20px 0 8px"><h4>Temperature variation</h4><span class="legend">ΔT = BEFORE − AFTER</span></div>
+              <canvas id="variationChart" width="440" height="190" aria-label="Centerline temperature reduction compared with baseline"></canvas>
+              <div class="chart-note">Positive values show the temperature reduction achieved by selected cooling.</div>
+              <div class="viz-title" style="margin:22px 0 8px"><h4>Solver convergence</h4><span class="legend">MAX ΔT / ITERATION</span></div>
+              <canvas id="residualChart" width="440" height="140" aria-label="Solver convergence chart"></canvas>
+              <div class="chart-note" id="convergenceNote">Residual trace appears after solving.</div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <div class="strip-grid">
+        <div class="strip-item"><b>01 / Find the hotspot</b><span>Locate the peak temperature and its position on the component surface.</span></div>
+        <div class="strip-item"><b>02 / Read the gradients</b><span>Switch to ∂T/∂x, ∂T/∂y or |∇T| to see how quickly temperature changes across space.</span></div>
+        <div class="strip-item"><b>03 / Test the design</b><span>Change material, heat load, geometry or cooling and compare the new field with a baseline.</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="math">
+      <div class="section-head">
+        <div><div class="eyebrow">02 / The academic engine</div><h2>THE MATH<br>BEHIND THE MAP<span style="color:var(--orange)">.</span></h2></div>
+        <p>The model is built from the heat equation, partial derivatives and the finite difference method. Every result comes from a grid calculation.</p>
+      </div>
+      <div class="math-layout">
+        <article class="math-card">
+          <div class="card-kicker">A / Governing equation</div><h3>Heat moves in two directions.</h3>
+          <code class="equation">ρc · ∂T/∂t = k(∂²T/∂x² + ∂²T/∂y²) + Q</code>
+          <p><strong>T</strong> is temperature, <strong>ρ</strong> density, <strong>c</strong> specific heat capacity, <strong>k</strong> thermal conductivity and <strong>Q</strong> volumetric heat generation.</p>
+          <p>The first release solves the steady-state case, where ∂T/∂t = 0. Density and specific heat are therefore not used in this steady-state solve; they are needed for a future transient solver.</p>
+        </article>
+        <article class="math-card">
+          <div class="card-kicker">B / Partial differentiation</div><h3>Measure the temperature slope.</h3>
+          <code class="equation">∂T/∂x ≈ (Tᵢ₊₁,ⱼ − Tᵢ₋₁,ⱼ) / 2Δx<br>∂T/∂y ≈ (Tᵢ,ⱼ₊₁ − Tᵢ,ⱼ₋₁) / 2Δy<br>|∇T| = √[(∂T/∂x)² + (∂T/∂y)²]</code>
+          <p>Central differences are used at interior grid points. One-sided differences are used along the outer edge. The displayed gradient is converted to °C/mm.</p>
+        </article>
+        <article class="math-card">
+          <div class="card-kicker">C / Finite difference method</div><h3>Turn the plate into a grid.</h3>
+          <code class="equation">Tᵢ,ⱼ = [Tᵢ₊₁,ⱼ + Tᵢ₋₁,ⱼ + Tᵢ,ⱼ₊₁ + Tᵢ,ⱼ₋₁ + Qᵢ,ⱼΔx²/k] / 4</code>
+          <p>This is the equal-spacing, no-surface-loss form of the steady-state Poisson stencil supplied for the project. The solver repeats the update until the largest temperature change between sweeps is below the tolerance.</p>
+        </article>
+        <article class="math-card">
+          <div class="card-kicker">D / Cooling term in this prototype</div><h3>Model heat leaving the two faces.</h3>
+          <code class="equation">k∇²T + Q − (2h/t)(T − T∞) = 0<br>β = 2hΔx²/(kt)<br>Tᵢ,ⱼ = [ΣTₙ + Qᵢ,ⱼΔx²/k + βT∞] / (4 + β)</code>
+          <p><strong>h</strong> is the effective convection coefficient, <strong>t</strong> is component thickness and <strong>T∞</strong> is ambient temperature. This thin-plate cooling term extends the supplied Poisson stencil; when h = 0 and Δx = Δy, it reduces to the formula above.</p>
+        </article>
+      </div>
+      <div class="math-note"><b>Boundary and numerical assumptions:</b> the component perimeter is fixed at ambient temperature; the top and bottom faces are represented by the effective convection sink shown above; material properties and heat generation are treated as uniform except for the selected heat-source pattern; the grid is uniform; the solver uses successive over-relaxation and stops when the maximum update is below 0.0001 °C or the iteration limit is reached. This is an educational 2D approximation, not a validated product thermal model.</div>
+    </section>
+
+    <section class="section" id="materials">
+      <div class="section-head">
+        <div><div class="eyebrow">03 / Material intelligence</div><h2>WHAT IT'S<br>MADE OF MATTERS<span style="color:var(--lime)">.</span></h2></div>
+        <p>Thermal conductivity affects how quickly heat spreads. Density and specific heat are shown for the transient model planned as a later extension.</p>
+      </div>
+      <div class="data-grid">
+        <div class="data-card"><div class="card-kicker">Selected conductivity</div><div class="big" id="materialK">205 W/m·K</div><p>Thermal conductivity k is used directly by the steady-state finite-difference engine.</p></div>
+        <div class="data-card"><div class="card-kicker">Density</div><div class="big" id="materialRho">2,700 kg/m³</div><p>Density ρ is displayed as material data. It will be used with specific heat in the transient time-stepping model.</p></div>
+        <div class="data-card"><div class="card-kicker">Specific heat</div><div class="big" id="materialCp">900 J/kg·K</div><p>Specific heat capacity c determines how much energy is needed to change temperature over time.</p></div>
+      </div>
+      <p class="material-foot">Material values are representative approximate room-temperature values for an educational prototype. The PCB assembly value is an estimated effective in-plane conductivity for a copper-layer board, not the bulk FR-4 value. Device power and dimensions are sample presets, not manufacturer specifications. Verify exact properties against the relevant datasheet before using this model for engineering decisions.</p>
+    </section>
+    <section class="section" id="octave">
+      <div class="section-head">
+        <div><div class="eyebrow">04 / Numerical computing companion</div><h2>TAKE THE<br>MODEL TO OCTAVE<span style="color:var(--orange)">.</span></h2></div>
+        <p>GNU Octave is the reference implementation. The same finite-difference model that runs in this page is written as readable .m files that solve, differentiate, compare cooling methods, verify themselves and export graphs.</p>
+      </div>
+
+      <div class="oct-stats">
+        <div class="oct-stat rv"><b data-count="8">8</b><span>device profiles</span></div>
+        <div class="oct-stat rv"><b data-count="7">7</b><span>graphs exported</span></div>
+        <div class="oct-stat rv"><b data-count="4">4</b><span>cooling methods</span></div>
+        <div class="oct-stat rv"><b data-count="4">4</b><span>self-checks passed</span></div>
+      </div>
+
+      <div class="oct-block">
+        <div class="oct-h"><div><div class="eyebrow">A / Program flow</div><h3>FIFTEEN STEPS,<br>ONE REPEATABLE RUN</h3></div><p>Each step lives in a named function, so the code can be explained one block at a time in a presentation.</p></div>
+        <div class="pipe"><div class="pipe-step rv p1"><b>Define the device</b><span>Width, height, thickness and material for the plate.</span><code>device_profiles</code></div><div class="pipe-step rv p1"><b>Build the grid</b><span>N × N nodes, spacing Δx and Δy from plate size.</span><code>solve_plate</code></div><div class="pipe-step rv p1"><b>Place heat sources</b><span>Weighted Gaussian blobs at normalised x, y positions.</span><code>device_profiles</code></div><div class="pipe-step rv p1"><b>Assign heat values</b><span>Total heat spread into Q(x,y) in W/m³.</span><code>solve_plate</code></div><div class="pipe-step rv p1"><b>Set ambient</b><span>Ambient and fixed edge temperature, warning limit.</span><code>device_profiles</code></div><div class="pipe-step rv p2"><b>Cooling + material</b><span>k, ρ, c and effective convection h.</span><code>device_profiles</code></div><div class="pipe-step rv p2"><b>Solve T(x,y)</b><span>Red-black SOR sweeps until max change &lt; 1e-4 °C.</span><code>solve_plate</code></div><div class="pipe-step rv p2"><b>Apply the FDM stencil</b><span>Five-point stencil plus the 2h/(kt) cooling term.</span><code>solve_plate</code></div><div class="pipe-step rv p3"><b>Partial derivatives</b><span>∂T/∂x, ∂T/∂y and |∇T| by central differences.</span><code>gradient</code></div><div class="pipe-step rv p3"><b>Max / min / mean</b><span>Extreme temperatures and warning-area share.</span><code>thermal_analysis</code></div><div class="pipe-step rv p4"><b>Find the hotspot</b><span>Peak location in mm and its gradient.</span><code>thermal_analysis</code></div><div class="pipe-step rv p4"><b>Improve the cooling</b><span>Re-solve with higher h; same plate and load.</span><code>cooling_analysis</code></div><div class="pipe-step rv p4"><b>Temperature difference</b><span>ΔT = T_before − T_after at every node.</span><code>thermal_analysis</code></div><div class="pipe-step rv p5"><b>Comparison graphs</b><span>7 graphs on one shared colour scale.</span><code>thermal_analysis</code></div><div class="pipe-step rv p5"><b>Export results</b><span>CSV, PNG and summary.txt for the website and report.</span><code>thermal_analysis</code></div></div>
+      </div>
+
+      <div class="oct-block">
+        <div class="oct-h"><div><div class="eyebrow">B / Source code</div><h3>READ, COPY<br>AND DOWNLOAD THE .M FILES</h3></div><p>Pick a file. The standalone version contains everything and runs with one command.</p></div>
+        <div class="explorer rv">
+          <div class="oct-tabs" id="octTabs" role="tablist"></div>
+          <div class="oct-bar"><p id="octDesc"></p><div class="btns"><button class="secondary-btn" id="octCopy">⧉ Copy</button><button class="secondary-btn" id="octDl">↓ Download .m</button></div></div>
+          <pre class="oct-code" id="octCode" tabindex="0"></pre>
+          <div class="oct-meta"><span id="octLines">—</span><span id="octSize">—</span><span>GNU Octave 8.x tested</span></div>
+        </div>
+      </div>
+
+      <div class="oct-block">
+        <div class="oct-h"><div><div class="eyebrow">C / Graph output</div><h3>SEVEN GRAPHS,<br>ONE SHARED SCALE</h3></div><p>Before and after maps use the same colour limits, so a colour always means the same temperature.</p></div>
+        <div class="gal"><div class="gal-item rv g1"><canvas id="og1" width="320" height="200" aria-label="Temperature before cooling preview"></canvas><b><em>Graph 1</em>Temperature before cooling</b><span>Natural-convection baseline with hotspot marker and 85 °C contour.</span><code>→ temperature_before.png</code></div><div class="gal-item rv g2"><canvas id="og2" width="320" height="200" aria-label="Temperature after cooling preview"></canvas><b><em>Graph 2</em>Temperature after cooling</b><span>Same plate, load and colour scale; selected cooling.</span><code>→ temperature_after.png</code></div><div class="gal-item rv g3"><canvas id="og3" width="320" height="200" aria-label="Temperature vs distance preview"></canvas><b><em>Graph 3</em>Temperature vs distance</b><span>Centre-line profile, before against after.</span><code>→ temperature_variation.png</code></div><div class="gal-item rv g4"><canvas id="og4" width="320" height="200" aria-label="Temperature reduction preview"></canvas><b><em>Graph 4</em>Temperature reduction</b><span>ΔT = T_before − T_after along the centre line.</span><code>→ temperature_variation.png</code></div><div class="gal-item rv g5"><canvas id="og5" width="320" height="200" aria-label="Partial derivatives preview"></canvas><b><em>Graph 5</em>Partial derivatives</b><span>∂T/∂x map with diverging colours (∂T/∂y alongside).</span><code>→ partial_derivatives.png</code></div><div class="gal-item rv g6"><canvas id="og6" width="320" height="200" aria-label="3D temperature surface preview"></canvas><b><em>Graph 6</em>3D temperature surface</b><span>Height and colour both show T(x,y).</span><code>→ surface_3d.png</code></div><div class="gal-item rv g7"><canvas id="og7" width="320" height="200" aria-label="Cooling effectiveness preview"></canvas><b><em>Graph 7</em>Cooling effectiveness</b><span>Peak and mean temperature, before against after.</span><code>→ cooling_effectiveness.png</code></div><div class="gal-note rv">LIVE PREVIEW<br>Drawn in your browser from the current lab solve.<br>Octave exports the same graphs as PNG files.</div></div>
+      </div>
+
+      <div class="oct-block">
+        <div class="oct-h"><div><div class="eyebrow">D / Math to code</div><h3>EVERY EQUATION<br>HAS A LINE OF OCTAVE</h3></div><p>These six lines carry the whole model. The rest is setup, plotting and file output.</p></div>
+        <div class="map-grid"><div class="map-card rv"><div class="eyebrow">Temperature slope</div><span class="eq">∂T/∂x ≈ (Tᵢ₊₁,ⱼ − Tᵢ₋₁,ⱼ) / 2Δx</span><code class="m">[gx, gy] = gradient(T, dx*1000, dy*1000);</code><p>Central differences inside, one-sided at the edges. Units: °C/mm.</p></div><div class="map-card rv"><div class="eyebrow">Finite-difference stencil</div><span class="eq">Tᵢ,ⱼ = [ΣTₙ + QΔx²/k + βT∞] / (4 + β)</span><code class="m">cand = (ax*(Te+Tw) + ay*(Tn+Ts) + rhs)/denom;</code><p>Neighbours via circshift, so the whole grid updates without nested loops.</p></div><div class="map-card rv"><div class="eyebrow">Cooling term</div><span class="eq">β = 2hΔx² / (k t)</span><code class="m">beta = 2*h/(k*t);
+denom = 2*ax + 2*ay + beta;</code><p>Both faces lose heat to ambient through h; thin plates feel it more.</p></div><div class="map-card rv"><div class="eyebrow">Over-relaxation</div><span class="eq">T ← T + ω(T* − T),  ω = 1.55</span><code class="m">T(red) = T(red) + omega*(cand(red) - T(red));</code><p>Red then black nodes: a vectorised successive over-relaxation sweep.</p></div><div class="map-card rv"><div class="eyebrow">Heat sources</div><span class="eq">Q(x,y) = P·w(x,y) / (∬w dA · t)</span><code class="m">q = P*w / (sum(w(:))*dx*dy*t);</code><p>Gaussian weights scaled so the plate emits exactly the heat load.</p></div><div class="map-card rv"><div class="eyebrow">Convergence</div><span class="eq">max |Tₙ₊₁ − Tₙ| &lt; 10⁻⁴ °C</span><code class="m">delta = max(abs(T(:) - Told(:)));
+if delta &lt; tol, break; end</code><p>Trace is saved and plotted as convergence.png.</p></div></div>
+      </div>
+
+      <div class="oct-block">
+        <div class="oct-h"><div><div class="eyebrow">E / Cooling comparison</div><h3>NATURAL, SINK,<br>FAN, FAN + SINK</h3></div><p>Output of cooling_analysis('laptop'). Only the convection coefficient h changes; plate, material and heat load stay fixed. The h values are illustrative.</p></div>
+        <div class="oct-card rv"><div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Method</th><th>h (W/m²·K)</th><th>Peak (°C)</th><th>Mean (°C)</th><th>Effectiveness</th><th>Area &gt; 85 °C</th></tr></thead>
+          <tbody>
+            <tr><td>Natural convection</td><td>10.0</td><td>121.2</td><td>51.8</td><td>0 %<span class="bar" style="width:2%"></span></td><td>15.0 %</td></tr>
+            <tr><td>Passive heatsink</td><td>35.0</td><td>80.8</td><td>37.4</td><td>41.5 %<span class="bar" style="width:41.5%"></span></td><td>0 %</td></tr>
+            <tr><td>Fan cooling</td><td>70.0</td><td>62.1</td><td>31.6</td><td>60.8 %<span class="bar" style="width:60.8%"></span></td><td>0 %</td></tr>
+            <tr><td>Fan + heatsink</td><td>132.4</td><td>48.9</td><td>28.3</td><td>74.3 %<span class="bar" style="width:74.3%"></span></td><td>0 %</td></tr>
+          </tbody></table></div>
+          <p class="muted-small" style="margin:12px 0 0;line-height:1.55">Effectiveness = (T<sub>peak,natural</sub> − T<sub>peak</sub>) / (T<sub>peak,natural</sub> − T<sub>ambient</sub>). Laptop, 41 × 41 grid, 85 W electrical, 90 % converted to heat.</p>
+        </div>
+      </div>
+
+      <div class="oct-block">
+        <div class="oct-h"><div><div class="eyebrow">F / Verification</div><h3>CHECKED BEFORE<br>IT IS TRUSTED</h3></div><p>verify_model() runs four checks. Results below are from the laptop profile. The Octave solver gives 121.2 °C and 48.9 °C, matching this page's default run.</p></div>
+        <div class="tests"><div class="test rv"><span class="ok">PASS</span><b>Partial derivatives</b><span>Numeric gradient vs analytic ∂T/∂x, ∂T/∂y</span><span style="margin-top:6px;color:#8fd1a9">max interior error 0.0043 °C/unit<br>prototype peak 100.0 °C</span></div><div class="test rv"><span class="ok">PASS</span><b>Mesh convergence</b><span>Peak temperature across 21 → 81 grid points</span><span style="margin-top:6px;color:#8fd1a9">48.7 → 48.9 °C<br>last refinement moved 0.22 %</span></div><div class="test rv"><span class="ok">PASS</span><b>Energy balance</b><span>Heat generated = faces + fixed edges</span><span style="margin-top:6px;color:#8fd1a9">76.5 W: faces 96 %, edges 4 %<br>imbalance 0.01 %</span></div><div class="test rv"><span class="ok">PASS</span><b>Cooling monotonic</b><span>Higher h never raises the peak</span><span style="margin-top:6px;color:#8fd1a9">h 10 → 200 W/m²K<br>121.2 → 42.5 °C</span></div></div>
+      </div>
+
+      <div class="oct-block">
+        <div class="oct-h"><div><div class="eyebrow">G / Run it</div><h3>THREE COMMANDS<br>TO A FULL REPORT</h3></div><p>No toolboxes needed. Results are written to a results/ folder next to the script.</p></div>
+        <div class="run-grid">
+          <div class="term rv"><div class="term-head"><i></i><i></i><i></i></div><pre><span class="c"># 1. all-in-one, default device (laptop)</span>
+<span class="p">$</span> octave electrotherm_octave.m
+
+<span class="c"># 2. or call the pieces yourself</span>
+<span class="p">octave:1&gt;</span> thermal_analysis('gpu', 'results', 61);
+<span class="p">octave:2&gt;</span> cooling_analysis('phone');
+<span class="p">octave:3&gt;</span> verify_model('cpu');
+
+<span class="c"># devices</span>
+<span class="g">phone  laptop  motherboard  circuit  gpu  cpu  power  custom</span>
+
+<span class="c"># no display (server / CI)? use a graphics toolkit that can draw offscreen,</span>
+<span class="c"># e.g.  graphics_toolkit('gnuplot')  before running.</span></pre></div>
+          <div class="oct-card rv"><div class="card-kicker">Project folder</div><pre class="tree" style="margin-top:12px"><span class="d">ElectroTherm/</span>
+├─ <span class="f">index.html</span>
+├─ <span class="d">octave/</span>
+│  ├─ <span class="f">electrotherm_octave.m</span>  <span class="c">all-in-one</span>
+│  ├─ <span class="f">device_profiles.m</span>
+│  ├─ <span class="f">solve_plate.m</span>
+│  ├─ <span class="f">thermal_cmap.m</span>
+│  ├─ <span class="f">thermal_analysis.m</span>
+│  ├─ <span class="f">cooling_analysis.m</span>
+│  └─ <span class="f">verify_model.m</span>
+└─ <span class="d">results/</span>  <span class="c">created on first run</span>
+   ├─ <span class="f">temperature_before.csv / .png</span>
+   ├─ <span class="f">temperature_after.csv / .png</span>
+   ├─ <span class="f">temperature_variation.png</span>
+   ├─ <span class="f">partial_derivatives.png</span>
+   ├─ <span class="f">surface_3d.png</span>
+   ├─ <span class="f">cooling_effectiveness.png</span>
+   ├─ <span class="f">cooling_comparison.csv</span>
+   └─ <span class="f">summary.txt</span></pre></div>
+        </div>
+        <div class="oct-note rv"><b>Read the results correctly.</b> These are mathematical simulation outputs on a simplified 2D equivalent plate, not infrared-camera measurements. Powers, sizes, hotspot positions and the cooling h values are educational example inputs, not manufacturer data.</div>
+      </div>
+    </section>
+
+    <footer class="footer"><strong>ELECTROTHERM<span style="color:var(--orange)">.</span></strong><span>THERMAL INTELLIGENCE / MATHEMATICAL PROTOTYPE</span><span>2D STEADY STATE · FINITE DIFFERENCE METHOD</span></footer>
+  </main>
+</div>
+<div class="scan-ov" id="scanOverlay" data-tab="camera" role="dialog" aria-modal="true" aria-labelledby="scanTitle" aria-hidden="true">
+  <div class="scan-dlg">
+    <div class="scan-head">
+      <div><div class="eyebrow">Device finder</div><h3 id="scanTitle">POINT. SNAP.<br>WE'LL GUESS WHAT IT IS.</h3>
+        <p>No electronics knowledge needed. Show the device to your camera, upload a photo, or answer a few simple questions. We suggest a profile and you confirm it.</p></div>
+      <button class="scan-x" id="scanClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="scan-tabs" role="tablist">
+      <button class="scan-tab on" type="button" data-tab="camera">📷 Camera</button>
+      <button class="scan-tab" type="button" data-tab="upload">🖼 Upload photo</button>
+      <button class="scan-tab" type="button" data-tab="ask">❓ Not sure? Quick questions</button>
+    </div>
+    <div class="scan-body">
+      <div class="scan-left">
+        <div class="scan-view" id="scanView">
+          <video id="scanVideo" playsinline muted autoplay></video>
+          <canvas class="shot" id="scanShot"></canvas>
+          <span class="scan-corner tl"></span><span class="scan-corner tr"></span><span class="scan-corner bl"></span><span class="scan-corner br"></span>
+          <span class="scan-line"></span>
+          <div class="scan-hint" id="scanHint">FILL THE FRAME · GOOD LIGHT · HOLD STEADY</div>
+          <div class="scan-msg" id="scanMsg" hidden></div>
+        </div>
+        <label class="scan-drop" id="scanDrop" for="scanFile"><b>Drop a photo here</b><span>or tap to choose / take one<br>JPG, PNG, WebP · stays on your device</span></label>
+        <input type="file" id="scanFile" accept="image/*" hidden>
+        <div class="scan-q" id="scanQ"></div>
+        <div class="scan-actions scan-camonly" id="scanActions">
+          <button class="scan-cap" id="scanCapture" type="button">◉ Capture &amp; identify</button>
+          <button class="scan-sec" id="scanFlip" type="button">⟲ Flip camera</button>
+        </div>
+        <div class="scan-actions" id="scanRetakeRow" hidden><button class="scan-sec" id="scanRetake" type="button">↺ Scan again</button></div>
+        <div class="scan-priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Your photo is analysed inside this browser tab. It is never uploaded or saved, and the camera switches off when you close this window.</span></div>
+      </div>
+      <div class="scan-right" id="scanOut" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Analysis updated ✓</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ui = {
+    preset:$('preset'), power:$('power'), fraction:$('fraction'), cooling:$('cooling'), ambient:$('ambient'), material:$('material'), source:$('source'), width:$('width'), height:$('height'), thickness:$('thickness'), mesh:$('mesh'), mapMode:$('mapMode'),
+    powerOut:$('powerOut'), fractionOut:$('fractionOut'), coolingOut:$('coolingOut'), ambientOut:$('ambientOut'),
+    heatmap:$('heatmap'), profile:$('profileChart'), variation:$('variationChart'), residual:$('residualChart')
+  };
+  const materials = {
+    aluminium:{k:205,rho:2700,cp:900,label:'Aluminium'},
+    copper:{k:385,rho:8960,cp:385,label:'Copper'},
+    silicon:{k:130,rho:2330,cp:700,label:'Silicon'},
+    fr4:{k:0.3,rho:1850,cp:1100,label:'FR-4 laminate'},
+    pcb:{k:18,rho:2200,cp:850,label:'PCB assembly (effective in-plane)'}
+  };
+  // Power and dimensions are educational example inputs, not manufacturer specifications.
+  // hotspot coordinates are normalized from 0 to 1 across the 2D equivalent plate.
+  const presets = {
+    phone:{label:'SMARTPHONE',description:'Smartphone top view. The strongest source represents the application processor / power-management region; a smaller source approximates charging and battery electronics.',power:8,material:'pcb',width:70,height:145,thickness:5.5,source:'hotspot',cooling:42,hotspots:[[.52,.25,1],[.52,.73,.22]]},
+    laptop:{label:'LAPTOP',description:'Laptop chassis top view. Weighted heat sources approximate the processor and graphics / power-delivery regions beneath the keyboard deck.',power:85,material:'pcb',width:300,height:205,thickness:4.5,source:'hotspot',cooling:72,hotspots:[[.32,.39,.85],[.68,.39,.58]]},
+    motherboard:{label:'DESKTOP MOTHERBOARD',description:'Motherboard top view with a CPU socket region, VRM area and secondary chipset source. The PCB value uses an approximate effective in-plane conductivity for a copper-layer assembly.',power:120,material:'pcb',width:305,height:244,thickness:1.8,source:'hotspot',cooling:72,hotspots:[[.66,.37,1],[.31,.34,.28],[.54,.76,.20]]},
+    circuit:{label:'CIRCUIT BOARD',description:'Compact circuit-board top view. A main power IC and secondary regulator are represented by separate heat-source zones.',power:25,material:'pcb',width:100,height:70,thickness:1.6,source:'hotspot',cooling:52,hotspots:[[.54,.48,1],[.25,.27,.25]]},
+    gpu:{label:'GRAPHICS CARD',description:'Graphics card top view with a high-power GPU package and smaller power-delivery sources near the board edge. The PCB assembly preset uses an estimated effective in-plane conductivity.',power:180,material:'pcb',width:270,height:115,thickness:8,source:'hotspot',cooling:82,hotspots:[[.5,.51,1],[.18,.51,.18],[.82,.51,.18]]},
+    cpu:{label:'CPU MODULE',description:'Processor package with a concentrated central die hotspot. Silicon is used as the simplified die material in this equivalent-plate example.',power:95,material:'silicon',width:80,height:80,thickness:3,source:'hotspot',cooling:78,hotspots:[[.5,.5,1]]},
+    power:{label:'POWER ELECTRONICS BOARD',description:'Power-conversion board with a switching-device hotspot and a secondary inductor / regulator source.',power:45,material:'pcb',width:120,height:80,thickness:2,source:'hotspot',cooling:58,hotspots:[[.68,.35,1],[.32,.66,.42]]},
+    custom:{label:'CUSTOM DEVICE',description:'Custom rectangular equivalent plate. Adjust dimensions, material, power and cooling to describe your own component.',power:40,material:'aluminium',width:100,height:80,thickness:3,source:'hotspot',cooling:60,hotspots:[[.5,.5,1]]}
+  };
+  const ctxHeat=ui.heatmap.getContext('2d'), ctxProfile=ui.profile.getContext('2d'), ctxVariation=ui.variation.getContext('2d'), ctxResidual=ui.residual.getContext('2d');
+  const ctxBefore=$('beforeDevice').getContext('2d'), ctxAfter=$('afterDevice').getContext('2d');
+  let result=null, baseline=null, derivatives=null, debounce=null;
+
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
+  const getH=()=>10+1.7*(+ui.cooling.value);
+  function readParams(){
+    const mat=materials[ui.material.value], profile=presets[ui.preset.value]||presets.custom;
+    const width=clamp(Number(ui.width.value)||100,20,350)/1000;
+    const height=clamp(Number(ui.height.value)||80,20,300)/1000;
+    const thickness=clamp(Number(ui.thickness.value)||3,1,10)/1000;
+    return {n:+ui.mesh.value,width,height,thickness,power:+ui.power.value,heatFraction:+ui.fraction.value/100,ambient:+ui.ambient.value,k:mat.k,h:getH(),source:ui.source.value,device:ui.preset.value,hotspots:profile.hotspots||[[.5,.5,1]]};
+  }
+  function updateOutputs(){
+    ui.powerOut.textContent=ui.power.value+' W';
+    ui.fractionOut.textContent=ui.fraction.value+'%';
+    ui.coolingOut.textContent=ui.cooling.value+'% · h '+fmt(getH(),0);
+    ui.ambientOut.textContent=ui.ambient.value+' °C';
+    const p=materials[ui.material.value];
+    $('materialK').textContent=p.k+' W/m·K';$('materialRho').textContent=p.rho.toLocaleString('en-US')+' kg/m³';$('materialCp').textContent=p.cp.toLocaleString('en-US')+' J/kg·K';
+    const profile=presets[ui.preset.value]||presets.custom;$('deviceNameLabel').textContent=profile.label+' / TOP VIEW';$('deviceDescription').textContent=profile.description;
+  }
+  function buildSource(p,dx,dy){
+    const n=p.n, weights=new Float64Array(n*n); let sumArea=0;
+    const sigmaX=(n-1)*0.105,sigmaY=(n-1)*0.105;
+    for(let j=1;j<n-1;j++) for(let i=1;i<n-1;i++){
+      let w=1;
+      if(p.source==='hotspot'){
+        w=0;
+        for(const h of p.hotspots){
+          const cx=clamp(h[0],.05,.95)*(n-1),cy=clamp(h[1],.05,.95)*(n-1),weight=h[2]||1;
+          const rx=(i-cx)/sigmaX,ry=(j-cy)/sigmaY;
+          w+=weight*Math.exp(-0.5*(rx*rx+ry*ry));
+        }
+      }
+      weights[j*n+i]=w;sumArea+=w*dx*dy;
+    }
+    const heatPower=p.power*p.heatFraction;
+    const q=new Float64Array(n*n);
+    for(let z=0;z<q.length;z++) q[z]=heatPower*weights[z]/(sumArea*p.thickness);
+    return {q,heatPower};
+  }
+  function solve(p){
+    const n=p.n, dx=p.width/(n-1), dy=p.height/(n-1), t=p.thickness, k=p.k;
+    const sink=2*p.h/(k*t), invDx2=1/(dx*dx),invDy2=1/(dy*dy);
+    const {q,heatPower}=buildSource(p,dx,dy);
+    let T=new Float64Array(n*n);T.fill(p.ambient);
+    const maxIter=12000,tolerance=0.0001,omega=1.55,trace=[];
+    let maxChange=Infinity,iterations=0;
+    for(let iter=1;iter<=maxIter;iter++){
+      maxChange=0;
+      for(let j=1;j<n-1;j++){
+        for(let i=1;i<n-1;i++){
+          const z=j*n+i;
+          const neighbours=(T[z-1]+T[z+1])*invDx2+(T[z-n]+T[z+n])*invDy2;
+          const candidate=(neighbours+q[z]/k+sink*p.ambient)/(2*invDx2+2*invDy2+sink);
+          const next=T[z]+omega*(candidate-T[z]);
+          const delta=Math.abs(next-T[z]);if(delta>maxChange)maxChange=delta;
+          T[z]=next;
+        }
+      }
+      iterations=iter;
+      if(iter===1||iter%10===0){trace.push({iteration:iter,delta:maxChange});}
+      if(maxChange<tolerance)break;
+    }
+    const field=Array.from({length:n},(_,j)=>Array.from(T.slice(j*n,(j+1)*n)));
+    let peak=-Infinity,peakI=0,peakJ=0,sum=0,min=Infinity,maxQ=0;
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      const v=field[j][i];sum+=v;if(v>peak){peak=v;peakI=i;peakJ=j;}if(v<min)min=v;if(q[j*n+i]>maxQ)maxQ=q[j*n+i];
+    }
+    let residual=0;
+    for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){
+      const z=j*n+i,lap=(T[z-1]-2*T[z]+T[z+1])*invDx2+(T[z-n]-2*T[z]+T[z+n])*invDy2;
+      const r=Math.abs(k*lap+q[z]-(2*p.h/t)*(T[z]-p.ambient));if(r>residual)residual=r;
+    }
+    return {field,q:Array.from({length:n},(_,j)=>Array.from(q.slice(j*n,(j+1)*n))),peak,min,average:sum/(n*n),peakI,peakJ,peakX:peakI*dx*1000,peakY:peakJ*dy*1000,iterations,maxChange,residual,trace,dx,dy,heatPower,params:p,maxQ};
+  }
+  function calcDerivatives(r){
+    const f=r.field,n=f.length,dx=r.dx*1000,dy=r.dy*1000;
+    const gx=Array.from({length:n},()=>Array(n).fill(0));
+    const gy=Array.from({length:n},()=>Array(n).fill(0));
+    const gm=Array.from({length:n},()=>Array(n).fill(0));
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      const x=i===0?(f[j][i+1]-f[j][i])/dx:i===n-1?(f[j][i]-f[j][i-1])/dx:(f[j][i+1]-f[j][i-1])/(2*dx);
+      const y=j===0?(f[j+1][i]-f[j][i])/dy:j===n-1?(f[j][i]-f[j-1][i])/dy:(f[j+1][i]-f[j-1][i])/(2*dy);
+      gx[j][i]=x;gy[j][i]=y;gm[j][i]=Math.hypot(x,y);
+    }
+    let peak=0;for(const row of gm)for(const v of row)peak=Math.max(peak,v);
+    return {gx,gy,gm,peak};
+  }
+  const stops=[[0,[40,56,180]],[.22,[36,174,206]],[.45,[106,216,168]],[.63,[217,234,105]],[.81,[255,148,58]],[1,[222,48,48]]];
+  function ramp(v){v=clamp(v,0,1);let z=0;while(z<stops.length-2&&v>stops[z+1][0])z++;const [a,ca]=stops[z],[b,cb]=stops[z+1],f=(v-a)/(b-a);return ca.map((c,i)=>Math.round(c+(cb[i]-c)*f));}
+  function diverge(v){const c1=[48,89,201],c2=[242,239,225],c3=[255,103,56];v=clamp(v,-1,1);const a=v<0?c1:c2,b=v<0?c2:c3,f=v<0?v+1:v;return a.map((c,i)=>Math.round(c+(b[i]-c)*f));}
+  function drawHeat(){
+    if(!result)return;const mode=ui.mapMode.value,n=result.field.length;
+    let data,low,high,diverging=false,label='TEMPERATURE DISTRIBUTION';
+    if(mode==='temperature'){data=result.field.flat();label='X–Y SURFACE / TEMPERATURE DISTRIBUTION';}
+    if(mode==='dx'){data=derivatives.gx.flat();diverging=true;label='HORIZONTAL TEMPERATURE SLOPE / ∂T/∂x';}
+    if(mode==='dy'){data=derivatives.gy.flat();diverging=true;label='VERTICAL TEMPERATURE SLOPE / ∂T/∂y';}
+    if(mode==='gradient'){data=derivatives.gm.flat();label='TEMPERATURE GRADIENT MAGNITUDE / |∇T|';}
+    if(mode==='source'){data=result.q.flat();label='VOLUMETRIC HEAT GENERATION / Q(x,y)';}
+    low=Math.min(...data);high=Math.max(...data);if(diverging){const abs=Math.max(Math.abs(low),Math.abs(high),1e-10);low=-abs;high=abs;}
+    const w=ui.heatmap.width,h=ui.heatmap.height,off=document.createElement('canvas');off.width=n;off.height=n;const oc=off.getContext('2d'),img=oc.createImageData(n,n);
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      const v=data[j*n+i],u=high===low?.5:(v-low)/(high-low),c=diverging?diverge(u*2-1):ramp(u),z=(j*n+i)*4;
+      img.data[z]=c[0];img.data[z+1]=c[1];img.data[z+2]=c[2];img.data[z+3]=255;
+    }
+    oc.putImageData(img,0,0);ctxHeat.clearRect(0,0,w,h);ctxHeat.imageSmoothingEnabled=true;ctxHeat.drawImage(off,0,0,w,h);
+    ctxHeat.strokeStyle='rgba(255,255,255,.14)';ctxHeat.lineWidth=1;
+    for(let i=0;i<=n;i+=Math.max(1,Math.floor(n/8))){const x=i/n*w,y=i/n*h;ctxHeat.beginPath();ctxHeat.moveTo(x,0);ctxHeat.lineTo(x,h);ctxHeat.stroke();ctxHeat.beginPath();ctxHeat.moveTo(0,y);ctxHeat.lineTo(w,y);ctxHeat.stroke();}
+    if(mode==='temperature'){
+      const hx=result.peakI/n*w,hy=result.peakJ/n*h;ctxHeat.beginPath();ctxHeat.arc(hx,hy,11,0,Math.PI*2);ctxHeat.strokeStyle='#fff';ctxHeat.lineWidth=2;ctxHeat.stroke();ctxHeat.beginPath();ctxHeat.moveTo(hx-19,hy);ctxHeat.lineTo(hx+19,hy);ctxHeat.moveTo(hx,hy-19);ctxHeat.lineTo(hx,hy+19);ctxHeat.stroke();
+    }
+    $('heatLabel').textContent=label;$('mapLegend').textContent=mode==='temperature'?'°C / AFTER':mode==='source'?'W/m³': '°C/mm';
+    $('scaleLow').textContent=fmt(low,mode==='temperature'?1:2);$('scaleHigh').textContent=fmt(high,mode==='temperature'?1:2);
+    $('scaleBar').style.background=diverging?'linear-gradient(90deg,#3059c9,#f2efe1,#ff6738)':'linear-gradient(90deg,#2838b4,#24aecf,#d9ea69,#ff943a,#de3030)';
+  }
+  function roundedPath(ctx,x,y,w,h,r){
+    const rr=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+rr,y);ctx.arcTo(x+w,y,x+w,y+h,rr);ctx.arcTo(x+w,y+h,x,y+h,rr);ctx.arcTo(x,y+h,x,y,rr);ctx.arcTo(x,y,x+w,y,rr);ctx.closePath();
+  }
+  function deviceBounds(type){
+    if(type==='phone')return {x:230,y:10,w:160,h:340,r:27};
+    if(type==='laptop')return {x:70,y:49,w:480,h:260,r:22};
+    if(type==='motherboard')return {x:68,y:28,w:484,h:318,r:12};
+    if(type==='circuit')return {x:95,y:42,w:430,h:286,r:13};
+    if(type==='gpu')return {x:55,y:78,w:510,h:220,r:20};
+    if(type==='cpu')return {x:175,y:54,w:270,h:255,r:18};
+    return {x:85,y:42,w:450,h:286,r:14};
+  }
+  function drawDeviceDetails(ctx,type,b){
+    const {x,y,w,h}=b;ctx.save();ctx.lineWidth=2;ctx.strokeStyle='rgba(245,245,240,.65)';ctx.fillStyle='rgba(12,13,17,.44)';
+    if(type==='phone'){
+      roundedPath(ctx,x+7,y+8,w-14,h-16,22);ctx.stroke();
+      roundedPath(ctx,x+w*.39,y+13,w*.22,5,3);ctx.fill();
+      ctx.beginPath();ctx.arc(x+w*.5,y+h-15,4,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='10px monospace';ctx.fillText('SoC',x+w*.58,y+h*.26);ctx.fillText('PMIC',x+w*.57,y+h*.73);
+    } else if(type==='laptop'){
+      // Keyboard deck, trackpad and twin cooling fans.
+      ctx.strokeStyle='rgba(245,245,240,.58)';roundedPath(ctx,x+7,y+7,w-14,h-14,17);ctx.stroke();
+      for(let row=0;row<4;row++)for(let col=0;col<13;col++){
+        const kx=x+48+col*29,ky=y+88+row*23;roundedPath(ctx,kx,ky,21,14,3);ctx.strokeStyle='rgba(245,245,240,.28)';ctx.stroke();
+      }
+      roundedPath(ctx,x+w*.35,y+h*.73,w*.30,h*.18,8);ctx.strokeStyle='rgba(245,245,240,.5)';ctx.stroke();
+      [0.29,0.71].forEach((cx,i)=>{ctx.beginPath();ctx.arc(x+w*cx,y+h*.29,27,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.stroke();ctx.beginPath();ctx.arc(x+w*cx,y+h*.29,8,0,Math.PI*2);ctx.stroke();});
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='10px monospace';ctx.fillText('CPU',x+w*.31,y+h*.18);ctx.fillText('GPU',x+w*.68,y+h*.18);
+    } else if(type==='motherboard'){
+      roundedPath(ctx,x+6,y+6,w-12,h-12,7);ctx.stroke();
+      // CPU socket
+      ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeRect(x+w*.55,y+h*.20,w*.22,h*.28);
+      ctx.strokeStyle='rgba(255,255,255,.45)';ctx.strokeRect(x+w*.575,y+h*.225,w*.17,h*.23);
+      // RAM and expansion slots
+      for(let i=0;i<4;i++){ctx.strokeRect(x+w*(.82+i*.025),y+h*.13,9,h*.42);}
+      for(let i=0;i<3;i++){roundedPath(ctx,x+w*.16,y+h*(.66+i*.09),w*.60,12,3);ctx.stroke();}
+      for(let i=0;i<12;i++){const cx=x+w*(.12+(i%6)*.12),cy=y+h*(.16+Math.floor(i/6)*.22);ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.stroke();}
+      ctx.fillStyle='rgba(255,255,255,.88)';ctx.font='10px monospace';ctx.fillText('CPU SOCKET',x+w*.54,y+h*.17);ctx.fillText('RAM',x+w*.83,y+h*.61);ctx.fillText('PCIe',x+w*.17,y+h*.94);
+    } else if(type==='circuit' || type==='power' || type==='custom'){
+      roundedPath(ctx,x+5,y+5,w-10,h-10,8);ctx.stroke();
+      ctx.strokeStyle='rgba(100,225,190,.55)';ctx.lineWidth=2;
+      for(let i=0;i<7;i++){const tx=x+w*(.12+i*.11);ctx.beginPath();ctx.moveTo(tx,y+h*.15);ctx.lineTo(tx,y+h*(.35+(i%3)*.12));ctx.lineTo(x+w*.5,y+h*.52);ctx.stroke();}
+      for(let i=0;i<14;i++){const cx=x+w*(.10+(i%7)*.13),cy=y+h*(.72+Math.floor(i/7)*.1);ctx.strokeRect(cx,cy,18,10);}
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='10px monospace';ctx.fillText('POWER IC',x+w*.55,y+h*.42);ctx.fillText('REGULATOR',x+w*.11,y+h*.23);
+    } else if(type==='gpu'){
+      roundedPath(ctx,x+6,y+6,w-12,h-12,14);ctx.stroke();
+      [0.27,0.50,0.73].forEach((cx)=>{ctx.beginPath();ctx.arc(x+w*cx,y+h*.5,48,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.65)';ctx.stroke();ctx.beginPath();ctx.arc(x+w*cx,y+h*.5,12,0,Math.PI*2);ctx.stroke();for(let a=0;a<8;a++){const ang=a*Math.PI/4;ctx.beginPath();ctx.moveTo(x+w*cx+16*Math.cos(ang),y+h*.5+16*Math.sin(ang));ctx.lineTo(x+w*cx+39*Math.cos(ang+.25),y+h*.5+39*Math.sin(ang+.25));ctx.stroke();}});
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='10px monospace';ctx.fillText('GPU DIE',x+w*.44,y+h*.93);
+    } else {
+      roundedPath(ctx,x+6,y+6,w-12,h-12,12);ctx.stroke();
+      ctx.strokeRect(x+w*.26,y+h*.20,w*.48,h*.58);
+      for(let i=0;i<8;i++){ctx.strokeRect(x+w*.17+i*w*.085,y+h*.12,7,10);ctx.strokeRect(x+w*.17+i*w*.085,y+h*.81,7,10);}
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='10px monospace';ctx.fillText('PROCESSOR DIE',x+w*.31,y+h*.50);
+    }
+    ctx.restore();
+  }
+  function drawDeviceThermal(canvas,solved,lo,hi,tag,type){
+    const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,n=solved.field.length,b=deviceBounds(type);
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='#101115';ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='rgba(255,255,255,.055)';ctx.lineWidth=1;
+    for(let gx=0;gx<=w;gx+=31){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,h);ctx.stroke();}
+    for(let gy=0;gy<=h;gy+=31){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke();}
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=22;ctx.shadowOffsetY=12;roundedPath(ctx,b.x,b.y,b.w,b.h,b.r);ctx.fillStyle='#33343a';ctx.fill();ctx.restore();
+    // Create the thermal raster from the computed temperature field.
+    const heat=document.createElement('canvas');heat.width=n;heat.height=n;const hctx=heat.getContext('2d'),im=hctx.createImageData(n,n);
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      const v=solved.field[j][i],u=clamp((v-lo)/(hi-lo||1),0,1),c=ramp(u),z=(j*n+i)*4;
+      im.data[z]=c[0];im.data[z+1]=c[1];im.data[z+2]=c[2];im.data[z+3]=255;
+    }
+    hctx.putImageData(im,0,0);
+    ctx.save();roundedPath(ctx,b.x+5,b.y+5,b.w-10,b.h-10,Math.max(3,b.r-5));ctx.clip();ctx.globalAlpha=.91;ctx.imageSmoothingEnabled=true;ctx.drawImage(heat,b.x+5,b.y+5,b.w-10,b.h-10);ctx.restore();
+    drawDeviceDetails(ctx,type,b);
+    // Crosshair identifies the computed maximum of the field.
+    const hx=b.x+5+(solved.peakI/(n-1))*(b.w-10),hy=b.y+5+(solved.peakJ/(n-1))*(b.h-10);
+    ctx.beginPath();ctx.arc(hx,hy,12,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=2.4;ctx.stroke();ctx.beginPath();ctx.arc(hx,hy,3,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+    ctx.beginPath();ctx.moveTo(hx-19,hy);ctx.lineTo(hx+19,hy);ctx.moveTo(hx,hy-19);ctx.lineTo(hx,hy+19);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.92)';ctx.font='10px monospace';ctx.fillText(tag+' / '+fmt(solved.peak,1)+'°C',18,22);
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='9px monospace';ctx.fillText('MODELLED THERMAL OVERLAY · NOT AN IR CAMERA CAPTURE',18,h-13);
+  }
+  function drawDeviceComparison(){
+    if(!result||!baseline)return;
+    const lo=Math.min(baseline.min,result.min),hi=Math.max(baseline.peak,result.peak),type=ui.preset.value;
+    drawDeviceThermal($('beforeDevice'),baseline,lo,hi,'BEFORE',type);
+    drawDeviceThermal($('afterDevice'),result,lo,hi,'AFTER',type);
+    $('beforeDevicePeak').textContent=fmt(baseline.peak,1)+' °C';$('afterDevicePeak').textContent=fmt(result.peak,1)+' °C';
+    $('deviceCoolingGain').textContent=(baseline.peak-result.peak>=0?'+':'')+fmt(baseline.peak-result.peak,1)+' °C';
+  }
+  function drawProfile(){
+    const ctx=ctxProfile,w=ui.profile.width,h=ui.profile.height;ctx.clearRect(0,0,w,h);if(!result||!baseline)return;
+    const row=Math.floor(result.field.length/2),a=baseline.field[row],b=result.field[row],vals=[...a,...b],min=Math.floor(Math.min(...vals)-2),max=Math.ceil(Math.max(...vals)+2);
+    const pad={l:40,r:12,t:22,b:31},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+    ctx.font='10px DM Mono';ctx.fillStyle='#9d9da4';ctx.strokeStyle='rgba(255,255,255,.13)';ctx.lineWidth=1;
+    for(let i=0;i<5;i++){const y=pad.t+ph*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText((max-(max-min)*i/4).toFixed(0),4,y+3);}
+    const path=(arr,color,width)=>{ctx.beginPath();arr.forEach((v,i)=>{const x=pad.l+pw*i/(arr.length-1),y=pad.t+ph*(max-v)/(max-min||1);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();};
+    path(a,'#ff754b',2);path(b,'#d9ff43',2.5);
+    ctx.fillStyle='#9d9da4';ctx.fillText('0 mm',pad.l,h-8);ctx.fillText(result.params.width*1000+' mm',w-75,h-8);
+  }
+  function drawVariation(){
+    const ctx=ctxVariation,w=ui.variation.width,h=ui.variation.height;
+    ctx.clearRect(0,0,w,h);
+    if(!result||!baseline)return;
+    const row=Math.floor(result.field.length/2),a=baseline.field[row],b=result.field[row];
+    const delta=a.map((v,i)=>v-b[i]);
+    const maxAbs=Math.max(1,...delta.map(v=>Math.abs(v)));
+    const lo=-maxAbs*1.12,hi=maxAbs*1.12;
+    const pad={l:42,r:12,t:12,b:30},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+    const yOf=v=>pad.t+ph*(hi-v)/(hi-lo);
+    const zeroY=yOf(0);
+    ctx.font='9px DM Mono';ctx.lineWidth=1;
+    for(let i=0;i<5;i++){
+      const value=hi-(hi-lo)*i/4,y=pad.t+ph*i/4;
+      ctx.strokeStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+      ctx.fillStyle='#9d9da4';ctx.fillText(value.toFixed(1),4,y+3);
+    }
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(pad.l,zeroY);ctx.lineTo(w-pad.r,zeroY);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();
+    delta.forEach((v,i)=>{const x=pad.l+pw*i/Math.max(1,delta.length-1),y=yOf(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.lineTo(w-pad.r,zeroY);ctx.lineTo(pad.l,zeroY);ctx.closePath();
+    ctx.fillStyle='rgba(217,255,67,.14)';ctx.fill();
+    ctx.beginPath();
+    delta.forEach((v,i)=>{const x=pad.l+pw*i/Math.max(1,delta.length-1),y=yOf(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.strokeStyle='#d9ff43';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.fillStyle='#9d9da4';ctx.fillText('0 mm',pad.l,h-8);ctx.fillText(fmt(result.params.width*1000,0)+' mm',w-67,h-8);
+  }
+  function drawResidual(){
+    const ctx=ctxResidual,w=ui.residual.width,h=ui.residual.height;ctx.clearRect(0,0,w,h);if(!result)return;
+    const vals=result.trace.map(v=>Math.max(v.delta,1e-12)),logs=vals.map(v=>Math.log10(v)),min=Math.min(...logs),max=Math.max(...logs),pad={l:40,r:10,t:10,b:24},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+    ctx.strokeStyle='rgba(255,255,255,.13)';ctx.fillStyle='#9d9da4';ctx.font='9px DM Mono';
+    for(let i=0;i<3;i++){const y=pad.t+ph*i/2;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText((max-(max-min)*i/2).toFixed(1),3,y+3);}
+    ctx.beginPath();logs.forEach((v,i)=>{const x=pad.l+pw*i/Math.max(1,logs.length-1),y=pad.t+ph*(max-v)/(max-min||1);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle='#60d8df';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#9d9da4';ctx.fillText('ITERATIONS →',w-90,h-6);$('convergenceNote').textContent=`Stopped at ${result.iterations.toLocaleString()} sweeps · max update ${result.maxChange.toExponential(2)} °C`;
+  }
+  function run(announce=true){
+    updateOutputs();const p=readParams();
+    // Baseline uses the same component and load with low but non-zero effective convection.
+    const baseParams={...p,h:10};baseline=solve(baseParams);result=solve(p);derivatives=calcDerivatives(result);
+    const drop=baseline.peak-result.peak;
+    $('peakMetric').textContent=fmt(result.peak,1);$('averageMetric').textContent=fmt(result.average,1);$('dropMetric').textContent=(drop>=0?'+':'')+fmt(drop,1);$('gradientMetric').textContent=fmt(derivatives.peak,2);$('iterMetric').textContent=result.iterations.toLocaleString();$('residualMetric').textContent=result.residual.toExponential(1);
+    $('heroPeak').textContent=fmt(result.peak,1)+' °C';
+    $('hotspotText').textContent=`HOTSPOT: ${fmt(result.peakX,1)} × ${fmt(result.peakY,1)} mm`;
+    $('modelStatus').textContent=result.maxChange<0.0001?'CONVERGED':'ITERATION LIMIT';
+    drawHeat();drawDeviceComparison();drawProfile();drawVariation();drawResidual();document.dispatchEvent(new Event('et:run'));
+    const toast=$('toast');if(announce){toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800);}
+  }
+  function csvExport(){
+    if(!result)return;const rows=['x_mm,y_mm,temperature_C,dT_dx_C_per_mm,dT_dy_C_per_mm,gradient_C_per_mm,heat_generation_W_per_m3'];
+    for(let j=0;j<result.field.length;j++)for(let i=0;i<result.field.length;i++)rows.push([fmt(i*result.dx*1000,4),fmt(j*result.dy*1000,4),fmt(result.field[j][i],6),fmt(derivatives.gx[j][i],6),fmt(derivatives.gy[j][i],6),fmt(derivatives.gm[j][i],6),result.q[j][i].toExponential(6)].join(','));
+    downloadFile('electrotherm_field.csv',rows.join('\n'),'text/csv;charset=utf-8');
+  }
+  function downloadFile(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
+  function presetChanged(){const p=presets[ui.preset.value]||presets.custom;ui.power.value=p.power;ui.material.value=p.material;ui.width.value=p.width;ui.height.value=p.height;ui.thickness.value=p.thickness;ui.source.value=p.source;ui.cooling.value=p.cooling;updateOutputs();run(false);}
+  function reset(){ui.preset.value='laptop';presetChanged();ui.fraction.value=90;ui.ambient.value=24;ui.mesh.value=41;ui.mapMode.value='temperature';run(false);}
+  [ui.power,ui.fraction,ui.cooling,ui.ambient].forEach(el=>el.addEventListener('input',()=>{updateOutputs();clearTimeout(debounce);debounce=setTimeout(()=>run(false),260);}));
+  [ui.material,ui.source,ui.width,ui.height,ui.thickness,ui.mesh].forEach(el=>el.addEventListener('change',()=>{run(false);}));
+  ui.preset.addEventListener('change',presetChanged);ui.mapMode.addEventListener('change',drawHeat);
+  $('runBtn').addEventListener('click',()=>run(true));$('resetBtn').addEventListener('click',reset);$('csvBtn').addEventListener('click',csvExport);
+  $('pngBtn').addEventListener('click',()=>{const a=document.createElement('a');a.download='electrotherm-thermal-map.png';a.href=ui.heatmap.toDataURL('image/png');a.click();});
+  $('printBtn').addEventListener('click',()=>window.print());
+  window.ET={ramp,diverge,state:()=>({result,baseline,derivatives})};
+  presetChanged();
+})();
+</script>
+
+
+<script type="application/json" id="octaveSources">[{"name": "electrotherm_octave.m", "desc": "Standalone: everything in one file. Run it with `octave electrotherm_octave.m`.", "code": "% electrotherm_octave.m  --  ElectroTherm, standalone GNU Octave edition\n% Everything in ONE file: device library, FDM + SOR solver, partial\n% derivatives, before/after thermal maps, 7 graphs, cooling comparison and\n% model verification.   Run:   octave electrotherm_octave.m\n% (or inside Octave: electrotherm_octave). Results go to ./results\n% Change `device` to: phone | laptop | motherboard | circuit | gpu | cpu | power | custom\n% Outputs are mathematical simulations, NOT infrared-camera measurements.\n1;   % marks this as a script file, so the functions below can be defined first\n\n% ============================================================================\n% device_profiles.m\n% ============================================================================\n% device_profiles.m  --  ElectroTherm device library\n% Returns a struct describing a 2D \"equivalent plate\" for a device.\n%   p = device_profiles('laptop');   names = device_profiles('list');\n% Power, size and hotspot positions are EDUCATIONAL example inputs,\n% not manufacturer specifications. Hotspots are [x y weight], where x and y\n% are normalised 0..1 across the plate and weight scales that source.\nfunction p = device_profiles(name)\n  if nargin < 1, name = 'laptop'; end\n  name = lower(strtrim(name));\n\n  switch name\n    case 'list'\n      p = {'phone','laptop','motherboard','circuit','gpu','cpu','power','custom'};\n      return;\n    case 'phone'\n      p = build('SMARTPHONE',            8, 'pcb',      70, 145, 5.5, 42, [.52 .25 1; .52 .73 .22]);\n    case 'laptop'\n      p = build('LAPTOP',               85, 'pcb',     300, 205, 4.5, 72, [.32 .39 .85; .68 .39 .58]);\n    case 'motherboard'\n      p = build('DESKTOP MOTHERBOARD', 120, 'pcb',     305, 244, 1.8, 72, [.66 .37 1; .31 .34 .28; .54 .76 .20]);\n    case 'circuit'\n      p = build('CIRCUIT BOARD',        25, 'pcb',     100,  70, 1.6, 52, [.54 .48 1; .25 .27 .25]);\n    case 'gpu'\n      p = build('GRAPHICS CARD',       180, 'pcb',     270, 115, 8.0, 82, [.50 .51 1; .18 .51 .18; .82 .51 .18]);\n    case 'cpu'\n      p = build('CPU MODULE',           95, 'silicon',  80,  80, 3.0, 78, [.50 .50 1]);\n    case 'power'\n      p = build('POWER ELECTRONICS',    45, 'pcb',     120,  80, 2.0, 58, [.68 .35 1; .32 .66 .42]);\n    case 'custom'\n      p = build('CUSTOM DEVICE',        40, 'aluminium',100,  80, 3.0, 60, [.50 .50 1]);\n    otherwise\n      error('device_profiles: unknown device \"%s\". Try device_profiles(''list'').', name);\n  endswitch\n  p.key = name;\nendfunction\n\nfunction p = build(label, power, material, w, h, t, cooling, hotspots)\n  % ---- material table: k [W/m.K], rho [kg/m3], cp [J/kg.K] ---------------\n  switch material\n    case 'aluminium', m = struct('k',205, 'rho',2700, 'cp',900);\n    case 'copper',    m = struct('k',385, 'rho',8960, 'cp',385);\n    case 'silicon',   m = struct('k',130, 'rho',2330, 'cp',700);\n    case 'fr4',       m = struct('k',0.3, 'rho',1850, 'cp',1100);\n    case 'pcb',       m = struct('k',18,  'rho',2200, 'cp',850);   % effective in-plane\n  endswitch\n  p.label        = label;\n  p.power        = power;          % electrical power [W]\n  p.heat_fraction= 0.90;           % share of power converted to heat\n  p.material     = material;\n  p.k            = m.k;\n  p.rho          = m.rho;\n  p.cp           = m.cp;\n  p.width_mm     = w;\n  p.height_mm    = h;\n  p.thickness_mm = t;\n  p.cooling_pct  = cooling;        % slider value used by the website (0..100)\n  p.h_selected   = 10 + 1.7*cooling;   % effective convection coefficient [W/m2.K]\n  p.ambient      = 24;             % ambient temperature [deg C]\n  p.warn_C       = 85;             % warning threshold [deg C]\n  p.source       = 'hotspot';      % 'hotspot' (Gaussian sources) or 'uniform'\n  p.hotspots     = hotspots;\nendfunction\n\n% ============================================================================\n% thermal_cmap.m\n% ============================================================================\n% thermal_cmap.m  --  ElectroTherm colour ramp\n% Dark blue (coolest) -> cyan -> green -> yellow -> orange -> red (hottest).\nfunction cmap = thermal_cmap(m)\n  if nargin < 1, m = 256; end\n  stops = [0    40  56 180;\n           0.22 36 174 206;\n           0.45 106 216 168;\n           0.63 217 234 105;\n           0.81 255 148  58;\n           1.00 222  48  48];\n  cmap = interp1(stops(:,1), stops(:,2:4)/255, linspace(0,1,m)');\nendfunction\n\n% ============================================================================\n% solve_plate.m\n% ============================================================================\n% solve_plate.m  --  2D steady-state heat solver (Finite Difference + SOR)\n%\n% Governing equation (thin plate, convection from both faces):\n%     k (d2T/dx2 + d2T/dy2) + Q(x,y) - (2h/t)(T - Tamb) = 0\n% Interior node update (equal form to the Poisson stencil plus cooling term):\n%     T(i,j) = [ (T(i+1,j)+T(i-1,j))/dx^2 + (T(i,j+1)+T(i,j-1))/dy^2\n%                + Q/k + beta*Tamb ] / ( 2/dx^2 + 2/dy^2 + beta ),\n%     beta   = 2h/(k t)\n% Boundary: plate perimeter is held at ambient temperature (Dirichlet).\n% Iteration: red-black successive over-relaxation, stops when the largest\n% change in one sweep is below `tol`.\n%\n%   r = solve_plate(p, h, n)      p: struct from device_profiles\n%                                 h: convection coefficient [W/m2.K]\n%                                 n: grid points per side (default 41)\nfunction r = solve_plate(p, h, n)\n  if nargin < 3, n = 41; end\n  omega = 1.55;  tol = 1e-4;  maxiter = 12000;\n\n  W = p.width_mm/1000;  H = p.height_mm/1000;  t = p.thickness_mm/1000;\n  dx = W/(n-1);         dy = H/(n-1);          k = p.k;\n\n  % ---- heat source Q(x,y): weighted Gaussian blobs, scaled to the total heat\n  [I,J] = meshgrid(0:n-1, 0:n-1);          % I: x index, J: y index\n  w = zeros(n,n);\n  if strcmp(p.source, 'hotspot')\n    sg = (n-1)*0.105;\n    for s = 1:rows(p.hotspots)\n      cx = min(max(p.hotspots(s,1),.05),.95)*(n-1);\n      cy = min(max(p.hotspots(s,2),.05),.95)*(n-1);\n      w = w + p.hotspots(s,3)*exp(-0.5*(((I-cx)/sg).^2 + ((J-cy)/sg).^2));\n    end\n  else\n    w(:) = 1;\n  end\n  interior = false(n,n);  interior(2:n-1,2:n-1) = true;\n  w(~interior) = 0;\n  q = (p.power*p.heat_fraction) * w / (sum(w(:))*dx*dy*t);   % W/m3\n\n  % ---- red-black SOR ------------------------------------------------------\n  beta  = 2*h/(k*t);\n  ax = 1/dx^2;  ay = 1/dy^2;\n  denom = 2*ax + 2*ay + beta;\n  rhs   = q/k + beta*p.ambient;\n  T = p.ambient*ones(n,n);\n  [ii,jj] = meshgrid(1:n,1:n);\n  red   = (mod(ii+jj,2) == 0) & interior;\n  black = (mod(ii+jj,2) == 1) & interior;\n\n  trace = zeros(maxiter,1);\n  for it = 1:maxiter\n    Told = T;\n    cand = (ax*(circshift(T,[0 1]) + circshift(T,[0 -1])) + ...\n            ay*(circshift(T,[1 0]) + circshift(T,[-1 0])) + rhs)/denom;\n    T(red) = T(red) + omega*(cand(red) - T(red));\n    cand = (ax*(circshift(T,[0 1]) + circshift(T,[0 -1])) + ...\n            ay*(circshift(T,[1 0]) + circshift(T,[-1 0])) + rhs)/denom;\n    T(black) = T(black) + omega*(cand(black) - T(black));\n    delta = max(abs(T(:) - Told(:)));\n    trace(it) = delta;\n    if delta < tol, break; end\n  end\n  trace = trace(1:it);\n\n  % ---- post-processing ----------------------------------------------------\n  lap = zeros(n,n);\n  lap(2:n-1,2:n-1) = (T(2:n-1,1:n-2) - 2*T(2:n-1,2:n-1) + T(2:n-1,3:n))*ax + ...\n                     (T(1:n-2,2:n-1) - 2*T(2:n-1,2:n-1) + T(3:n,2:n-1))*ay;\n  res = k*lap + q - (2*h/t)*(T - p.ambient);\n  [peak, idx] = max(T(:));\n  [pj, pi_]   = ind2sub([n n], idx);\n\n  r.T = T;  r.q = q;\n  r.x_mm = (0:n-1)*dx*1000;  r.y_mm = (0:n-1)*dy*1000;\n  r.dx = dx;  r.dy = dy;  r.n = n;  r.h = h;\n  r.peak = peak;  r.tmin = min(T(:));  r.tavg = mean(T(:));\n  r.peak_x_mm = r.x_mm(pi_);  r.peak_y_mm = r.y_mm(pj);\n  r.iterations = it;  r.max_change = delta;  r.trace = trace;\n  r.residual = max(max(abs(res(interior))));\n  r.heat_W = p.power*p.heat_fraction;\n  r.params = p;\nendfunction\n\n% ============================================================================\n% thermal_analysis.m\n% ============================================================================\n% thermal_analysis.m  --  ElectroTherm main analysis\n%\n%   res = thermal_analysis('laptop');                 % results go to ./results\n%   res = thermal_analysis('gpu', 'results', 61);     % device, folder, grid\n%\n% Workflow: load device -> solve BEFORE (natural convection) and AFTER\n% (selected cooling) with identical physics -> partial derivatives ->\n% hotspot & statistics -> CSV + 7 graphs (PNG) -> text summary.\n% NOTE: outputs are mathematical simulation results, not infrared\n% measurements. Before/after maps share ONE temperature scale.\nfunction res = thermal_analysis(device, outdir, n)\n  if nargin < 1, device = 'laptop'; end\n  if nargin < 2, outdir = 'results'; end\n  if nargin < 3, n = 41; end\n  if ~exist(outdir, 'dir'), mkdir(outdir); end\n\n  % 1-6. device, grid, sources, ambient, material, cooling\n  p = device_profiles(device);\n  h_before = 10;                  % natural convection baseline [W/m2.K]\n  h_after  = p.h_selected;        % selected cooling\n\n  % 7-8. numerical solution (FDM + SOR) for both conditions\n  b = solve_plate(p, h_before, n);\n  a = solve_plate(p, h_after,  n);\n\n  % 9. partial derivatives (central differences, one-sided at the edges)\n  [bgx, bgy] = gradient(b.T, b.dx*1000, b.dy*1000);     % degC / mm\n  [agx, agy] = gradient(a.T, a.dx*1000, a.dy*1000);\n  agm = hypot(agx, agy);\n\n  % 10-13. extrema, hotspot, difference, effectiveness\n  dT = b.T - a.T;                                       % T_before - T_after\n  eff = 100*(b.peak - a.peak)/(b.peak - p.ambient);     % % of rise above ambient removed\n  over_b = 100*mean(b.T(:) > p.warn_C);\n  over_a = 100*mean(a.T(:) > p.warn_C);\n  mid = ceil(n/2);                                      % centre row for profiles\n\n  res = struct('device',p.label, 'before',b, 'after',a, 'dT',dT, ...\n               'effectiveness_pct',eff, 'peak_gradient',max(agm(:)));\n\n  % ---- console summary -----------------------------------------------------\n  fprintf('\\n=== ElectroTherm :: %s ===\\n', p.label);\n  fprintf('Plate %g x %g x %g mm | k = %g W/m.K | heat = %.1f W | ambient %g C\\n', ...\n          p.width_mm, p.height_mm, p.thickness_mm, p.k, b.heat_W, p.ambient);\n  fprintf('h before = %.1f, h after = %.1f W/m2.K | grid %d x %d\\n', h_before, h_after, n, n);\n  fprintf('BEFORE : peak %.1f C at (%.1f, %.1f) mm | mean %.1f | min %.1f | %d sweeps\\n', ...\n          b.peak, b.peak_x_mm, b.peak_y_mm, b.tavg, b.tmin, b.iterations);\n  fprintf('AFTER  : peak %.1f C at (%.1f, %.1f) mm | mean %.1f | min %.1f | %d sweeps\\n', ...\n          a.peak, a.peak_x_mm, a.peak_y_mm, a.tavg, a.tmin, a.iterations);\n  fprintf('Peak reduction %.1f C | cooling effectiveness %.1f %% | max |grad T| %.2f C/mm\\n', ...\n          b.peak - a.peak, eff, max(agm(:)));\n  fprintf('Area above %g C: before %.1f %%, after %.1f %%\\n', p.warn_C, over_b, over_a);\n\n  % ---- CSV export ------------------------------------------------------------\n  [X,Y] = meshgrid(b.x_mm, b.y_mm);\n  write_csv(fullfile(outdir,'temperature_before.csv'), [X(:) Y(:) b.T(:) bgx(:) bgy(:)]);\n  write_csv(fullfile(outdir,'temperature_after.csv'),  [X(:) Y(:) a.T(:) agx(:) agy(:)]);\n  write_csv(fullfile(outdir,'temperature_reduction.csv'), [X(:) Y(:) dT(:)]);\n\n  % ---- shared plotting setup ------------------------------------------------\n  cmap = thermal_cmap(256);\n  lo = min([b.T(:); a.T(:)]);  hi = max([b.T(:); a.T(:)]);   % ONE common scale\n  W = p.width_mm;  H = p.height_mm;\n\n  % Graph 1: temperature BEFORE cooling\n  f = new_fig([900 620]);\n  heat_panel(b.x_mm, b.y_mm, b.T, [lo hi], cmap, b.peak_x_mm, b.peak_y_mm, p.warn_C);\n  title(sprintf('Graph 1 - %s: temperature BEFORE cooling (peak %.1f C)', p.label, b.peak));\n  save_fig(f, fullfile(outdir,'temperature_before.png'));\n\n  % Graph 2: temperature AFTER cooling\n  f = new_fig([900 620]);\n  heat_panel(a.x_mm, a.y_mm, a.T, [lo hi], cmap, a.peak_x_mm, a.peak_y_mm, p.warn_C);\n  title(sprintf('Graph 2 - %s: temperature AFTER cooling (peak %.1f C)', p.label, a.peak));\n  save_fig(f, fullfile(outdir,'temperature_after.png'));\n\n  % Graphs 3 + 4: temperature vs distance, and temperature reduction\n  f = new_fig([980 760]);\n  subplot(2,1,1);\n  plot(b.x_mm, b.T(mid,:), 'LineWidth', 2.4, 'Color', [1 .46 .29]); hold on;\n  plot(a.x_mm, a.T(mid,:), 'LineWidth', 2.4, 'Color', [.45 .70 0]);\n  line([0 W], [p.warn_C p.warn_C], 'LineStyle','--', 'Color',[.5 .5 .5]);\n  grid on; xlabel('x along centre line (mm)'); ylabel('Temperature (C)');\n  legend('before (natural convection)', 'after (selected cooling)', ...\n         sprintf('%g C warning', p.warn_C), 'Location','northeast');\n  title('Graph 3 - Temperature vs distance (centre line)');\n  subplot(2,1,2);\n  area(b.x_mm, dT(mid,:), 'FaceColor', [.85 1 .26], 'EdgeColor', [.4 .55 0]); grid on;\n  xlabel('x along centre line (mm)'); ylabel('\\DeltaT = T_{before} - T_{after} (C)');\n  title('Graph 4 - Temperature reduction');\n  save_fig(f, fullfile(outdir,'temperature_variation.png'));\n\n  % Graph 5: partial derivatives dT/dx and dT/dy of the AFTER field\n  f = new_fig([1100 480]);\n  lim = max([abs(agx(:)); abs(agy(:)); 1e-9]);\n  subplot(1,2,1); imagesc(a.x_mm, a.y_mm, agx, [-lim lim]); axis xy image; colormap(gca, diverge_cmap());\n  colorbar; xlabel('x (mm)'); ylabel('y (mm)'); title('\\partialT/\\partialx  (C/mm)');\n  subplot(1,2,2); imagesc(a.x_mm, a.y_mm, agy, [-lim lim]); axis xy image; colormap(gca, diverge_cmap());\n  colorbar; xlabel('x (mm)'); ylabel('y (mm)'); title('\\partialT/\\partialy  (C/mm)');\n  save_fig(f, fullfile(outdir,'partial_derivatives.png'));\n\n  % Graph 6: 3D temperature surface, before and after on the same z-range\n  f = new_fig([1100 500]);\n  subplot(1,2,1); surf(b.x_mm, b.y_mm, b.T, 'EdgeColor','none'); colormap(gca, cmap);\n  caxis([lo hi]); zlim([lo hi]); view(-38, 32); xlabel('x (mm)'); ylabel('y (mm)'); zlabel('T (C)');\n  title('Before cooling');\n  subplot(1,2,2); surf(a.x_mm, a.y_mm, a.T, 'EdgeColor','none'); colormap(gca, cmap);\n  caxis([lo hi]); zlim([lo hi]); view(-38, 32); xlabel('x (mm)'); ylabel('y (mm)'); zlabel('T (C)');\n  title('After cooling');\n  save_fig(f, fullfile(outdir,'surface_3d.png'));\n\n  % Graph 7: cooling effectiveness\n  f = new_fig([760 520]);\n  bar([b.peak a.peak; b.tavg a.tavg]); grid on;\n  set(gca, 'XTickLabel', {'peak T','mean T'}); ylabel('Temperature (C)');\n  legend('before','after','Location','northeast');\n  title(sprintf('Graph 7 - Cooling effectiveness: %.1f %% of the rise above ambient removed', eff));\n  save_fig(f, fullfile(outdir,'cooling_effectiveness.png'));\n\n  % Convergence trace\n  f = new_fig([760 420]);\n  semilogy(a.trace, 'LineWidth', 2, 'Color', [0 .6 .7]); grid on;\n  xlabel('SOR sweep'); ylabel('max change per sweep (C)');\n  title(sprintf('Solver convergence (%d sweeps, residual %.2e W/m^3)', a.iterations, a.residual));\n  save_fig(f, fullfile(outdir,'convergence.png'));\n\n  % ---- text summary -----------------------------------------------------------\n  fid = fopen(fullfile(outdir,'summary.txt'), 'w');\n  fprintf(fid, 'ElectroTherm summary - %s\\n', p.label);\n  fprintf(fid, 'peak_before_C,%.3f\\npeak_after_C,%.3f\\nreduction_C,%.3f\\neffectiveness_pct,%.2f\\n', ...\n          b.peak, a.peak, b.peak-a.peak, eff);\n  fprintf(fid, 'hotspot_before_mm,%.2f,%.2f\\nhotspot_after_mm,%.2f,%.2f\\n', ...\n          b.peak_x_mm, b.peak_y_mm, a.peak_x_mm, a.peak_y_mm);\n  fprintf(fid, 'max_gradient_C_per_mm,%.4f\\narea_over_threshold_before_pct,%.2f\\narea_over_threshold_after_pct,%.2f\\n', ...\n          max(agm(:)), over_b, over_a);\n  fclose(fid);\n  fprintf('Saved CSV, PNG graphs and summary.txt in \"%s\"\\n', outdir);\nendfunction\n\n% ---------------------------------------------------------------- helpers ----\nfunction f = new_fig(sz)\n  f = figure('visible', 'off', 'color', 'w', 'position', [50 50 sz]);\nendfunction\n\nfunction save_fig(f, path)\n  print(f, path, '-dpng', '-r100');\n  close(f);\nendfunction\n\nfunction heat_panel(x, y, T, clim, cmap, px, py, warn)\n  imagesc(x, y, T, clim); axis xy image; colormap(gca, cmap); colorbar;\n  hold on; contour(x, y, T, [warn warn], 'k--', 'LineWidth', 1.4);   % warning contour\n  plot(px, py, 'wo', 'MarkerSize', 12, 'LineWidth', 2);\n  plot(px, py, 'w+', 'MarkerSize', 18, 'LineWidth', 1.5);\n  xlabel('x (mm)'); ylabel('y (mm)');\nendfunction\n\nfunction cm = diverge_cmap()\n  cm = [linspace(.19,.95,128)' linspace(.35,.94,128)' linspace(.79,.88,128)';\n        linspace(.95,1.0,128)' linspace(.94,.40,128)' linspace(.88,.22,128)'];\nendfunction\n\nfunction write_csv(path, M)\n  fid = fopen(path, 'w');\n  hdr = {'x_mm,y_mm,temperature_C,dT_dx_C_per_mm,dT_dy_C_per_mm', 'x_mm,y_mm,temperature_C', 'x_mm,y_mm,delta_T_C'};\n  if columns(M) == 5, fprintf(fid, '%s\\n', hdr{1});\n  elseif columns(M) == 3 && ~isempty(strfind(path,'reduction')), fprintf(fid, '%s\\n', hdr{3});\n  else fprintf(fid, '%s\\n', hdr{2}); end\n  fclose(fid);\n  dlmwrite(path, M, '-append', 'precision', '%.5f');\nendfunction\n\n% ============================================================================\n% cooling_analysis.m\n% ============================================================================\n% cooling_analysis.m  --  compare cooling methods with ONE consistent model\n%\n%   tbl = cooling_analysis('gpu');\n%   tbl = cooling_analysis('laptop', 'results', 41);\n%\n% Every method uses the same plate, material, heat load and grid; only the\n% effective convection coefficient h [W/m2.K] changes. The h values below\n% are ILLUSTRATIVE engineering ranges for an educational model, not\n% measurements of a particular product.\nfunction tbl = cooling_analysis(device, outdir, n)\n  if nargin < 1, device = 'laptop'; end\n  if nargin < 2, outdir = 'results'; end\n  if nargin < 3, n = 41; end\n  if ~exist(outdir, 'dir'), mkdir(outdir); end\n\n  p = device_profiles(device);\n  names = {'Natural convection', 'Passive heatsink', 'Fan cooling', ...\n           'Fan + heatsink (selected)'};\n  hvals = [10, 35, 70, p.h_selected];\n  hvals(4) = max(hvals(4), 90);            % keep the combined method the strongest\n\n  m = numel(names);\n  peak = zeros(m,1); tavg = zeros(m,1); eff = zeros(m,1); over = zeros(m,1);\n  for s = 1:m\n    r = solve_plate(p, hvals(s), n);\n    peak(s) = r.peak;  tavg(s) = r.tavg;\n    over(s) = 100*mean(r.T(:) > p.warn_C);\n  end\n  eff = 100*(peak(1) - peak)/(peak(1) - p.ambient);\n\n  fprintf('\\n=== Cooling comparison :: %s (%.1f W of heat) ===\\n', p.label, p.power*p.heat_fraction);\n  fprintf('%-28s %8s %10s %10s %12s %10s\\n', 'Method','h','Peak (C)','Mean (C)','Effective %','Area>warn%');\n  for s = 1:m\n    fprintf('%-28s %8.1f %10.1f %10.1f %12.1f %10.1f\\n', names{s}, hvals(s), peak(s), tavg(s), eff(s), over(s));\n  end\n\n  tbl = struct('method',{names}, 'h',hvals(:), 'peak',peak, 'mean',tavg, ...\n               'effectiveness_pct',eff, 'area_over_warning_pct',over);\n\n  % ---- CSV ------------------------------------------------------------------\n  fid = fopen(fullfile(outdir,'cooling_comparison.csv'), 'w');\n  fprintf(fid, 'method,h_W_m2K,peak_C,mean_C,effectiveness_pct,area_over_warning_pct\\n');\n  for s = 1:m\n    fprintf(fid, '%s,%.2f,%.3f,%.3f,%.2f,%.2f\\n', names{s}, hvals(s), peak(s), tavg(s), eff(s), over(s));\n  end\n  fclose(fid);\n\n  % ---- sweep: peak temperature vs h (diminishing returns) -----------------\n  hs = [5 10 20 35 50 70 90 120 160 200 260];\n  pk = zeros(size(hs));\n  for s = 1:numel(hs), pk(s) = solve_plate(p, hs(s), n).peak; end\n\n  f = figure('visible','off', 'color','w', 'position',[50 50 1000 460]);\n  subplot(1,2,1);\n  bar(peak); hold on;\n  line([0.5 m+0.5], [p.warn_C p.warn_C], 'LineStyle','--', 'Color',[.85 .2 .1]);\n  set(gca, 'XTickLabel', {'natural','heatsink','fan','fan+sink'}); grid on;\n  ylabel('Peak temperature (C)');\n  title(sprintf('%s: peak T by cooling method', p.label));\n  subplot(1,2,2);\n  plot(hs, pk, '-o', 'LineWidth', 2.2, 'Color', [0 .55 .75]); grid on; hold on;\n  line([min(hs) max(hs)], [p.warn_C p.warn_C], 'LineStyle','--', 'Color',[.85 .2 .1]);\n  xlabel('h  (W/m^2.K)'); ylabel('Peak temperature (C)');\n  title('Diminishing returns: conduction in the plate takes over');\n  print(f, fullfile(outdir,'cooling_methods.png'), '-dpng', '-r100'); close(f);\n  fprintf('Saved cooling_comparison.csv and cooling_methods.png in \"%s\"\\n', outdir);\nendfunction\n\n% ============================================================================\n% verify_model.m\n% ============================================================================\n% verify_model.m  --  checks that the numerical model behaves correctly\n%\n%   verify_model();           % prints PASS / FAIL for each test\n%\n% 1. Partial derivatives vs the analytic prototype  T = 40 + 60 exp(-((x-5)^2+(y-5)^2)/8)\n% 2. Mesh convergence of the peak temperature\n% 3. Energy balance: heat generated = heat leaving by faces + edges\n% 4. More cooling must never raise the peak temperature (monotonic)\nfunction ok = verify_model(device)\n  if nargin < 1, device = 'laptop'; end\n  ok = true;\n\n  % ---- 1. analytic partial derivatives -------------------------------------\n  [x,y] = meshgrid(linspace(0,10,201));\n  g  = exp(-((x-5).^2 + (y-5).^2)/8);\n  T  = 40 + 60*g;                          % hotspot of about 100 C at (5,5)\n  dTdx_exact = -15*(x-5).*g;               % partial T / partial x\n  dTdy_exact = -15*(y-5).*g;               % partial T / partial y\n  [gx, gy] = gradient(T, x(1,2)-x(1,1), y(2,1)-y(1,1));\n  in = 2:size(T,1)-1;                      % interior nodes (edges use one-sided differences)\n  err = max([max(max(abs(gx(in,in)-dTdx_exact(in,in)))), max(max(abs(gy(in,in)-dTdy_exact(in,in))))]);\n  ok = report('Numeric gradient matches analytic dT/dx, dT/dy', err < 0.02, ...\n              sprintf('max interior error %.4f C/unit, peak %.1f C', err, max(T(:)))) && ok;\n\n  % ---- 2. mesh convergence -----------------------------------------------------\n  p = device_profiles(device);\n  grids = [21 31 41 61 81];\n  pk = zeros(size(grids));\n  for s = 1:numel(grids), pk(s) = solve_plate(p, p.h_selected, grids(s)).peak; end\n  fprintf('   grid  : %s\\n   peak C: %s\\n', mat2str(grids), mat2str(round(pk*100)/100));\n  rel = abs(pk(end) - pk(end-1))/(pk(end-1) - p.ambient);\n  ok = report('Peak temperature converges with mesh refinement', rel < 0.03, ...\n              sprintf('last change %.2f %% of the rise above ambient', 100*rel)) && ok;\n\n  % ---- 3. energy balance ------------------------------------------------------------\n  r = solve_plate(p, p.h_selected, 61);\n  t = p.thickness_mm/1000;  k = p.k;\n  face = trapz(r.y_mm/1000, trapz(r.x_mm/1000, 2*r.h*(r.T - p.ambient), 2));       % W through both faces\n  Tn = r.T;\n  edge = k*t*( trapz(r.x_mm/1000, (Tn(2,:)   - Tn(1,:))/r.dy)   + ...\n               trapz(r.x_mm/1000, (Tn(end-1,:) - Tn(end,:))/r.dy) + ...\n               trapz(r.y_mm/1000, (Tn(:,2)   - Tn(:,1))/r.dx)'  + ...\n               trapz(r.y_mm/1000, (Tn(:,end-1) - Tn(:,end))/r.dx)' );               % W through the fixed edges\n  gen = r.heat_W;\n  bal = abs(gen - face - edge)/gen;\n  fprintf('   generated %.2f W | faces %.2f W (%.0f %%) | edges %.2f W (%.0f %%)\\n', ...\n          gen, face, 100*face/gen, edge, 100*edge/gen);\n  ok = report('Energy balance closes (generation = faces + edges)', bal < 0.05, ...\n              sprintf('imbalance %.2f %%', 100*bal)) && ok;\n\n  % ---- 4. monotonic cooling ------------------------------------------------------------\n  hs = [10 30 60 100 150 200];\n  pk = arrayfun(@(h) solve_plate(p, h, 41).peak, hs);\n  ok = report('Higher h never raises the peak temperature', all(diff(pk) < 0), ...\n              sprintf('peaks %s', mat2str(round(pk*10)/10))) && ok;\n\n  fprintf('\\n%s\\n', ifelse_str(ok, 'ALL CHECKS PASSED', 'SOME CHECKS FAILED'));\nendfunction\n\nfunction pass = report(name, pass, detail)\n  fprintf('[%s] %s\\n       %s\\n', ifelse_str(pass,'PASS','FAIL'), name, detail);\nendfunction\n\nfunction s = ifelse_str(c, a, b)\n  if c, s = a; else s = b; end\nendfunction\n\n% ============================================================================\n% MAIN PROGRAM\n% ============================================================================\ndevice = 'laptop';        % <-- change me\noutdir = 'results';\nN      = 41;              % grid points per side\n\nthermal_analysis(device, outdir, N);   % Graphs 1-7, CSV, summary\ncooling_analysis(device, outdir, N);   % natural vs heatsink vs fan vs fan+heatsink\nverify_model(device);                  % derivative, mesh, energy and monotonic checks\n"}, {"name": "device_profiles.m", "desc": "Device library: 8 profiles with size, material, power, hotspot positions and cooling.", "code": "% device_profiles.m  --  ElectroTherm device library\n% Returns a struct describing a 2D \"equivalent plate\" for a device.\n%   p = device_profiles('laptop');   names = device_profiles('list');\n% Power, size and hotspot positions are EDUCATIONAL example inputs,\n% not manufacturer specifications. Hotspots are [x y weight], where x and y\n% are normalised 0..1 across the plate and weight scales that source.\nfunction p = device_profiles(name)\n  if nargin < 1, name = 'laptop'; end\n  name = lower(strtrim(name));\n\n  switch name\n    case 'list'\n      p = {'phone','laptop','motherboard','circuit','gpu','cpu','power','custom'};\n      return;\n    case 'phone'\n      p = build('SMARTPHONE',            8, 'pcb',      70, 145, 5.5, 42, [.52 .25 1; .52 .73 .22]);\n    case 'laptop'\n      p = build('LAPTOP',               85, 'pcb',     300, 205, 4.5, 72, [.32 .39 .85; .68 .39 .58]);\n    case 'motherboard'\n      p = build('DESKTOP MOTHERBOARD', 120, 'pcb',     305, 244, 1.8, 72, [.66 .37 1; .31 .34 .28; .54 .76 .20]);\n    case 'circuit'\n      p = build('CIRCUIT BOARD',        25, 'pcb',     100,  70, 1.6, 52, [.54 .48 1; .25 .27 .25]);\n    case 'gpu'\n      p = build('GRAPHICS CARD',       180, 'pcb',     270, 115, 8.0, 82, [.50 .51 1; .18 .51 .18; .82 .51 .18]);\n    case 'cpu'\n      p = build('CPU MODULE',           95, 'silicon',  80,  80, 3.0, 78, [.50 .50 1]);\n    case 'power'\n      p = build('POWER ELECTRONICS',    45, 'pcb',     120,  80, 2.0, 58, [.68 .35 1; .32 .66 .42]);\n    case 'custom'\n      p = build('CUSTOM DEVICE',        40, 'aluminium',100,  80, 3.0, 60, [.50 .50 1]);\n    otherwise\n      error('device_profiles: unknown device \"%s\". Try device_profiles(''list'').', name);\n  endswitch\n  p.key = name;\nendfunction\n\nfunction p = build(label, power, material, w, h, t, cooling, hotspots)\n  % ---- material table: k [W/m.K], rho [kg/m3], cp [J/kg.K] ---------------\n  switch material\n    case 'aluminium', m = struct('k',205, 'rho',2700, 'cp',900);\n    case 'copper',    m = struct('k',385, 'rho',8960, 'cp',385);\n    case 'silicon',   m = struct('k',130, 'rho',2330, 'cp',700);\n    case 'fr4',       m = struct('k',0.3, 'rho',1850, 'cp',1100);\n    case 'pcb',       m = struct('k',18,  'rho',2200, 'cp',850);   % effective in-plane\n  endswitch\n  p.label        = label;\n  p.power        = power;          % electrical power [W]\n  p.heat_fraction= 0.90;           % share of power converted to heat\n  p.material     = material;\n  p.k            = m.k;\n  p.rho          = m.rho;\n  p.cp           = m.cp;\n  p.width_mm     = w;\n  p.height_mm    = h;\n  p.thickness_mm = t;\n  p.cooling_pct  = cooling;        % slider value used by the website (0..100)\n  p.h_selected   = 10 + 1.7*cooling;   % effective convection coefficient [W/m2.K]\n  p.ambient      = 24;             % ambient temperature [deg C]\n  p.warn_C       = 85;             % warning threshold [deg C]\n  p.source       = 'hotspot';      % 'hotspot' (Gaussian sources) or 'uniform'\n  p.hotspots     = hotspots;\nendfunction\n"}, {"name": "solve_plate.m", "desc": "The solver: Gaussian heat sources, FDM stencil with cooling term, red-black SOR.", "code": "% solve_plate.m  --  2D steady-state heat solver (Finite Difference + SOR)\n%\n% Governing equation (thin plate, convection from both faces):\n%     k (d2T/dx2 + d2T/dy2) + Q(x,y) - (2h/t)(T - Tamb) = 0\n% Interior node update (equal form to the Poisson stencil plus cooling term):\n%     T(i,j) = [ (T(i+1,j)+T(i-1,j))/dx^2 + (T(i,j+1)+T(i,j-1))/dy^2\n%                + Q/k + beta*Tamb ] / ( 2/dx^2 + 2/dy^2 + beta ),\n%     beta   = 2h/(k t)\n% Boundary: plate perimeter is held at ambient temperature (Dirichlet).\n% Iteration: red-black successive over-relaxation, stops when the largest\n% change in one sweep is below `tol`.\n%\n%   r = solve_plate(p, h, n)      p: struct from device_profiles\n%                                 h: convection coefficient [W/m2.K]\n%                                 n: grid points per side (default 41)\nfunction r = solve_plate(p, h, n)\n  if nargin < 3, n = 41; end\n  omega = 1.55;  tol = 1e-4;  maxiter = 12000;\n\n  W = p.width_mm/1000;  H = p.height_mm/1000;  t = p.thickness_mm/1000;\n  dx = W/(n-1);         dy = H/(n-1);          k = p.k;\n\n  % ---- heat source Q(x,y): weighted Gaussian blobs, scaled to the total heat\n  [I,J] = meshgrid(0:n-1, 0:n-1);          % I: x index, J: y index\n  w = zeros(n,n);\n  if strcmp(p.source, 'hotspot')\n    sg = (n-1)*0.105;\n    for s = 1:rows(p.hotspots)\n      cx = min(max(p.hotspots(s,1),.05),.95)*(n-1);\n      cy = min(max(p.hotspots(s,2),.05),.95)*(n-1);\n      w = w + p.hotspots(s,3)*exp(-0.5*(((I-cx)/sg).^2 + ((J-cy)/sg).^2));\n    end\n  else\n    w(:) = 1;\n  end\n  interior = false(n,n);  interior(2:n-1,2:n-1) = true;\n  w(~interior) = 0;\n  q = (p.power*p.heat_fraction) * w / (sum(w(:))*dx*dy*t);   % W/m3\n\n  % ---- red-black SOR ------------------------------------------------------\n  beta  = 2*h/(k*t);\n  ax = 1/dx^2;  ay = 1/dy^2;\n  denom = 2*ax + 2*ay + beta;\n  rhs   = q/k + beta*p.ambient;\n  T = p.ambient*ones(n,n);\n  [ii,jj] = meshgrid(1:n,1:n);\n  red   = (mod(ii+jj,2) == 0) & interior;\n  black = (mod(ii+jj,2) == 1) & interior;\n\n  trace = zeros(maxiter,1);\n  for it = 1:maxiter\n    Told = T;\n    cand = (ax*(circshift(T,[0 1]) + circshift(T,[0 -1])) + ...\n            ay*(circshift(T,[1 0]) + circshift(T,[-1 0])) + rhs)/denom;\n    T(red) = T(red) + omega*(cand(red) - T(red));\n    cand = (ax*(circshift(T,[0 1]) + circshift(T,[0 -1])) + ...\n            ay*(circshift(T,[1 0]) + circshift(T,[-1 0])) + rhs)/denom;\n    T(black) = T(black) + omega*(cand(black) - T(black));\n    delta = max(abs(T(:) - Told(:)));\n    trace(it) = delta;\n    if delta < tol, break; end\n  end\n  trace = trace(1:it);\n\n  % ---- post-processing ----------------------------------------------------\n  lap = zeros(n,n);\n  lap(2:n-1,2:n-1) = (T(2:n-1,1:n-2) - 2*T(2:n-1,2:n-1) + T(2:n-1,3:n))*ax + ...\n                     (T(1:n-2,2:n-1) - 2*T(2:n-1,2:n-1) + T(3:n,2:n-1))*ay;\n  res = k*lap + q - (2*h/t)*(T - p.ambient);\n  [peak, idx] = max(T(:));\n  [pj, pi_]   = ind2sub([n n], idx);\n\n  r.T = T;  r.q = q;\n  r.x_mm = (0:n-1)*dx*1000;  r.y_mm = (0:n-1)*dy*1000;\n  r.dx = dx;  r.dy = dy;  r.n = n;  r.h = h;\n  r.peak = peak;  r.tmin = min(T(:));  r.tavg = mean(T(:));\n  r.peak_x_mm = r.x_mm(pi_);  r.peak_y_mm = r.y_mm(pj);\n  r.iterations = it;  r.max_change = delta;  r.trace = trace;\n  r.residual = max(max(abs(res(interior))));\n  r.heat_W = p.power*p.heat_fraction;\n  r.params = p;\nendfunction\n"}, {"name": "thermal_analysis.m", "desc": "Main run: before and after solve, partial derivatives, CSV export and 7 graphs.", "code": "% thermal_analysis.m  --  ElectroTherm main analysis\n%\n%   res = thermal_analysis('laptop');                 % results go to ./results\n%   res = thermal_analysis('gpu', 'results', 61);     % device, folder, grid\n%\n% Workflow: load device -> solve BEFORE (natural convection) and AFTER\n% (selected cooling) with identical physics -> partial derivatives ->\n% hotspot & statistics -> CSV + 7 graphs (PNG) -> text summary.\n% NOTE: outputs are mathematical simulation results, not infrared\n% measurements. Before/after maps share ONE temperature scale.\nfunction res = thermal_analysis(device, outdir, n)\n  if nargin < 1, device = 'laptop'; end\n  if nargin < 2, outdir = 'results'; end\n  if nargin < 3, n = 41; end\n  if ~exist(outdir, 'dir'), mkdir(outdir); end\n\n  % 1-6. device, grid, sources, ambient, material, cooling\n  p = device_profiles(device);\n  h_before = 10;                  % natural convection baseline [W/m2.K]\n  h_after  = p.h_selected;        % selected cooling\n\n  % 7-8. numerical solution (FDM + SOR) for both conditions\n  b = solve_plate(p, h_before, n);\n  a = solve_plate(p, h_after,  n);\n\n  % 9. partial derivatives (central differences, one-sided at the edges)\n  [bgx, bgy] = gradient(b.T, b.dx*1000, b.dy*1000);     % degC / mm\n  [agx, agy] = gradient(a.T, a.dx*1000, a.dy*1000);\n  agm = hypot(agx, agy);\n\n  % 10-13. extrema, hotspot, difference, effectiveness\n  dT = b.T - a.T;                                       % T_before - T_after\n  eff = 100*(b.peak - a.peak)/(b.peak - p.ambient);     % % of rise above ambient removed\n  over_b = 100*mean(b.T(:) > p.warn_C);\n  over_a = 100*mean(a.T(:) > p.warn_C);\n  mid = ceil(n/2);                                      % centre row for profiles\n\n  res = struct('device',p.label, 'before',b, 'after',a, 'dT',dT, ...\n               'effectiveness_pct',eff, 'peak_gradient',max(agm(:)));\n\n  % ---- console summary -----------------------------------------------------\n  fprintf('\\n=== ElectroTherm :: %s ===\\n', p.label);\n  fprintf('Plate %g x %g x %g mm | k = %g W/m.K | heat = %.1f W | ambient %g C\\n', ...\n          p.width_mm, p.height_mm, p.thickness_mm, p.k, b.heat_W, p.ambient);\n  fprintf('h before = %.1f, h after = %.1f W/m2.K | grid %d x %d\\n', h_before, h_after, n, n);\n  fprintf('BEFORE : peak %.1f C at (%.1f, %.1f) mm | mean %.1f | min %.1f | %d sweeps\\n', ...\n          b.peak, b.peak_x_mm, b.peak_y_mm, b.tavg, b.tmin, b.iterations);\n  fprintf('AFTER  : peak %.1f C at (%.1f, %.1f) mm | mean %.1f | min %.1f | %d sweeps\\n', ...\n          a.peak, a.peak_x_mm, a.peak_y_mm, a.tavg, a.tmin, a.iterations);\n  fprintf('Peak reduction %.1f C | cooling effectiveness %.1f %% | max |grad T| %.2f C/mm\\n', ...\n          b.peak - a.peak, eff, max(agm(:)));\n  fprintf('Area above %g C: before %.1f %%, after %.1f %%\\n', p.warn_C, over_b, over_a);\n\n  % ---- CSV export ------------------------------------------------------------\n  [X,Y] = meshgrid(b.x_mm, b.y_mm);\n  write_csv(fullfile(outdir,'temperature_before.csv'), [X(:) Y(:) b.T(:) bgx(:) bgy(:)]);\n  write_csv(fullfile(outdir,'temperature_after.csv'),  [X(:) Y(:) a.T(:) agx(:) agy(:)]);\n  write_csv(fullfile(outdir,'temperature_reduction.csv'), [X(:) Y(:) dT(:)]);\n\n  % ---- shared plotting setup ------------------------------------------------\n  cmap = thermal_cmap(256);\n  lo = min([b.T(:); a.T(:)]);  hi = max([b.T(:); a.T(:)]);   % ONE common scale\n  W = p.width_mm;  H = p.height_mm;\n\n  % Graph 1: temperature BEFORE cooling\n  f = new_fig([900 620]);\n  heat_panel(b.x_mm, b.y_mm, b.T, [lo hi], cmap, b.peak_x_mm, b.peak_y_mm, p.warn_C);\n  title(sprintf('Graph 1 - %s: temperature BEFORE cooling (peak %.1f C)', p.label, b.peak));\n  save_fig(f, fullfile(outdir,'temperature_before.png'));\n\n  % Graph 2: temperature AFTER cooling\n  f = new_fig([900 620]);\n  heat_panel(a.x_mm, a.y_mm, a.T, [lo hi], cmap, a.peak_x_mm, a.peak_y_mm, p.warn_C);\n  title(sprintf('Graph 2 - %s: temperature AFTER cooling (peak %.1f C)', p.label, a.peak));\n  save_fig(f, fullfile(outdir,'temperature_after.png'));\n\n  % Graphs 3 + 4: temperature vs distance, and temperature reduction\n  f = new_fig([980 760]);\n  subplot(2,1,1);\n  plot(b.x_mm, b.T(mid,:), 'LineWidth', 2.4, 'Color', [1 .46 .29]); hold on;\n  plot(a.x_mm, a.T(mid,:), 'LineWidth', 2.4, 'Color', [.45 .70 0]);\n  line([0 W], [p.warn_C p.warn_C], 'LineStyle','--', 'Color',[.5 .5 .5]);\n  grid on; xlabel('x along centre line (mm)'); ylabel('Temperature (C)');\n  legend('before (natural convection)', 'after (selected cooling)', ...\n         sprintf('%g C warning', p.warn_C), 'Location','northeast');\n  title('Graph 3 - Temperature vs distance (centre line)');\n  subplot(2,1,2);\n  area(b.x_mm, dT(mid,:), 'FaceColor', [.85 1 .26], 'EdgeColor', [.4 .55 0]); grid on;\n  xlabel('x along centre line (mm)'); ylabel('\\DeltaT = T_{before} - T_{after} (C)');\n  title('Graph 4 - Temperature reduction');\n  save_fig(f, fullfile(outdir,'temperature_variation.png'));\n\n  % Graph 5: partial derivatives dT/dx and dT/dy of the AFTER field\n  f = new_fig([1100 480]);\n  lim = max([abs(agx(:)); abs(agy(:)); 1e-9]);\n  subplot(1,2,1); imagesc(a.x_mm, a.y_mm, agx, [-lim lim]); axis xy image; colormap(gca, diverge_cmap());\n  colorbar; xlabel('x (mm)'); ylabel('y (mm)'); title('\\partialT/\\partialx  (C/mm)');\n  subplot(1,2,2); imagesc(a.x_mm, a.y_mm, agy, [-lim lim]); axis xy image; colormap(gca, diverge_cmap());\n  colorbar; xlabel('x (mm)'); ylabel('y (mm)'); title('\\partialT/\\partialy  (C/mm)');\n  save_fig(f, fullfile(outdir,'partial_derivatives.png'));\n\n  % Graph 6: 3D temperature surface, before and after on the same z-range\n  f = new_fig([1100 500]);\n  subplot(1,2,1); surf(b.x_mm, b.y_mm, b.T, 'EdgeColor','none'); colormap(gca, cmap);\n  caxis([lo hi]); zlim([lo hi]); view(-38, 32); xlabel('x (mm)'); ylabel('y (mm)'); zlabel('T (C)');\n  title('Before cooling');\n  subplot(1,2,2); surf(a.x_mm, a.y_mm, a.T, 'EdgeColor','none'); colormap(gca, cmap);\n  caxis([lo hi]); zlim([lo hi]); view(-38, 32); xlabel('x (mm)'); ylabel('y (mm)'); zlabel('T (C)');\n  title('After cooling');\n  save_fig(f, fullfile(outdir,'surface_3d.png'));\n\n  % Graph 7: cooling effectiveness\n  f = new_fig([760 520]);\n  bar([b.peak a.peak; b.tavg a.tavg]); grid on;\n  set(gca, 'XTickLabel', {'peak T','mean T'}); ylabel('Temperature (C)');\n  legend('before','after','Location','northeast');\n  title(sprintf('Graph 7 - Cooling effectiveness: %.1f %% of the rise above ambient removed', eff));\n  save_fig(f, fullfile(outdir,'cooling_effectiveness.png'));\n\n  % Convergence trace\n  f = new_fig([760 420]);\n  semilogy(a.trace, 'LineWidth', 2, 'Color', [0 .6 .7]); grid on;\n  xlabel('SOR sweep'); ylabel('max change per sweep (C)');\n  title(sprintf('Solver convergence (%d sweeps, residual %.2e W/m^3)', a.iterations, a.residual));\n  save_fig(f, fullfile(outdir,'convergence.png'));\n\n  % ---- text summary -----------------------------------------------------------\n  fid = fopen(fullfile(outdir,'summary.txt'), 'w');\n  fprintf(fid, 'ElectroTherm summary - %s\\n', p.label);\n  fprintf(fid, 'peak_before_C,%.3f\\npeak_after_C,%.3f\\nreduction_C,%.3f\\neffectiveness_pct,%.2f\\n', ...\n          b.peak, a.peak, b.peak-a.peak, eff);\n  fprintf(fid, 'hotspot_before_mm,%.2f,%.2f\\nhotspot_after_mm,%.2f,%.2f\\n', ...\n          b.peak_x_mm, b.peak_y_mm, a.peak_x_mm, a.peak_y_mm);\n  fprintf(fid, 'max_gradient_C_per_mm,%.4f\\narea_over_threshold_before_pct,%.2f\\narea_over_threshold_after_pct,%.2f\\n', ...\n          max(agm(:)), over_b, over_a);\n  fclose(fid);\n  fprintf('Saved CSV, PNG graphs and summary.txt in \"%s\"\\n', outdir);\nendfunction\n\n% ---------------------------------------------------------------- helpers ----\nfunction f = new_fig(sz)\n  f = figure('visible', 'off', 'color', 'w', 'position', [50 50 sz]);\nendfunction\n\nfunction save_fig(f, path)\n  print(f, path, '-dpng', '-r100');\n  close(f);\nendfunction\n\nfunction heat_panel(x, y, T, clim, cmap, px, py, warn)\n  imagesc(x, y, T, clim); axis xy image; colormap(gca, cmap); colorbar;\n  hold on; contour(x, y, T, [warn warn], 'k--', 'LineWidth', 1.4);   % warning contour\n  plot(px, py, 'wo', 'MarkerSize', 12, 'LineWidth', 2);\n  plot(px, py, 'w+', 'MarkerSize', 18, 'LineWidth', 1.5);\n  xlabel('x (mm)'); ylabel('y (mm)');\nendfunction\n\nfunction cm = diverge_cmap()\n  cm = [linspace(.19,.95,128)' linspace(.35,.94,128)' linspace(.79,.88,128)';\n        linspace(.95,1.0,128)' linspace(.94,.40,128)' linspace(.88,.22,128)'];\nendfunction\n\nfunction write_csv(path, M)\n  fid = fopen(path, 'w');\n  hdr = {'x_mm,y_mm,temperature_C,dT_dx_C_per_mm,dT_dy_C_per_mm', 'x_mm,y_mm,temperature_C', 'x_mm,y_mm,delta_T_C'};\n  if columns(M) == 5, fprintf(fid, '%s\\n', hdr{1});\n  elseif columns(M) == 3 && ~isempty(strfind(path,'reduction')), fprintf(fid, '%s\\n', hdr{3});\n  else fprintf(fid, '%s\\n', hdr{2}); end\n  fclose(fid);\n  dlmwrite(path, M, '-append', 'precision', '%.5f');\nendfunction\n"}, {"name": "cooling_analysis.m", "desc": "Compares natural, heatsink, fan and fan + heatsink, and sweeps h to show diminishing returns.", "code": "% cooling_analysis.m  --  compare cooling methods with ONE consistent model\n%\n%   tbl = cooling_analysis('gpu');\n%   tbl = cooling_analysis('laptop', 'results', 41);\n%\n% Every method uses the same plate, material, heat load and grid; only the\n% effective convection coefficient h [W/m2.K] changes. The h values below\n% are ILLUSTRATIVE engineering ranges for an educational model, not\n% measurements of a particular product.\nfunction tbl = cooling_analysis(device, outdir, n)\n  if nargin < 1, device = 'laptop'; end\n  if nargin < 2, outdir = 'results'; end\n  if nargin < 3, n = 41; end\n  if ~exist(outdir, 'dir'), mkdir(outdir); end\n\n  p = device_profiles(device);\n  names = {'Natural convection', 'Passive heatsink', 'Fan cooling', ...\n           'Fan + heatsink (selected)'};\n  hvals = [10, 35, 70, p.h_selected];\n  hvals(4) = max(hvals(4), 90);            % keep the combined method the strongest\n\n  m = numel(names);\n  peak = zeros(m,1); tavg = zeros(m,1); eff = zeros(m,1); over = zeros(m,1);\n  for s = 1:m\n    r = solve_plate(p, hvals(s), n);\n    peak(s) = r.peak;  tavg(s) = r.tavg;\n    over(s) = 100*mean(r.T(:) > p.warn_C);\n  end\n  eff = 100*(peak(1) - peak)/(peak(1) - p.ambient);\n\n  fprintf('\\n=== Cooling comparison :: %s (%.1f W of heat) ===\\n', p.label, p.power*p.heat_fraction);\n  fprintf('%-28s %8s %10s %10s %12s %10s\\n', 'Method','h','Peak (C)','Mean (C)','Effective %','Area>warn%');\n  for s = 1:m\n    fprintf('%-28s %8.1f %10.1f %10.1f %12.1f %10.1f\\n', names{s}, hvals(s), peak(s), tavg(s), eff(s), over(s));\n  end\n\n  tbl = struct('method',{names}, 'h',hvals(:), 'peak',peak, 'mean',tavg, ...\n               'effectiveness_pct',eff, 'area_over_warning_pct',over);\n\n  % ---- CSV ------------------------------------------------------------------\n  fid = fopen(fullfile(outdir,'cooling_comparison.csv'), 'w');\n  fprintf(fid, 'method,h_W_m2K,peak_C,mean_C,effectiveness_pct,area_over_warning_pct\\n');\n  for s = 1:m\n    fprintf(fid, '%s,%.2f,%.3f,%.3f,%.2f,%.2f\\n', names{s}, hvals(s), peak(s), tavg(s), eff(s), over(s));\n  end\n  fclose(fid);\n\n  % ---- sweep: peak temperature vs h (diminishing returns) -----------------\n  hs = [5 10 20 35 50 70 90 120 160 200 260];\n  pk = zeros(size(hs));\n  for s = 1:numel(hs), pk(s) = solve_plate(p, hs(s), n).peak; end\n\n  f = figure('visible','off', 'color','w', 'position',[50 50 1000 460]);\n  subplot(1,2,1);\n  bar(peak); hold on;\n  line([0.5 m+0.5], [p.warn_C p.warn_C], 'LineStyle','--', 'Color',[.85 .2 .1]);\n  set(gca, 'XTickLabel', {'natural','heatsink','fan','fan+sink'}); grid on;\n  ylabel('Peak temperature (C)');\n  title(sprintf('%s: peak T by cooling method', p.label));\n  subplot(1,2,2);\n  plot(hs, pk, '-o', 'LineWidth', 2.2, 'Color', [0 .55 .75]); grid on; hold on;\n  line([min(hs) max(hs)], [p.warn_C p.warn_C], 'LineStyle','--', 'Color',[.85 .2 .1]);\n  xlabel('h  (W/m^2.K)'); ylabel('Peak temperature (C)');\n  title('Diminishing returns: conduction in the plate takes over');\n  print(f, fullfile(outdir,'cooling_methods.png'), '-dpng', '-r100'); close(f);\n  fprintf('Saved cooling_comparison.csv and cooling_methods.png in \"%s\"\\n', outdir);\nendfunction\n"}, {"name": "verify_model.m", "desc": "Four checks: analytic derivatives, mesh convergence, energy balance, monotonic cooling.", "code": "% verify_model.m  --  checks that the numerical model behaves correctly\n%\n%   verify_model();           % prints PASS / FAIL for each test\n%\n% 1. Partial derivatives vs the analytic prototype  T = 40 + 60 exp(-((x-5)^2+(y-5)^2)/8)\n% 2. Mesh convergence of the peak temperature\n% 3. Energy balance: heat generated = heat leaving by faces + edges\n% 4. More cooling must never raise the peak temperature (monotonic)\nfunction ok = verify_model(device)\n  if nargin < 1, device = 'laptop'; end\n  ok = true;\n\n  % ---- 1. analytic partial derivatives -------------------------------------\n  [x,y] = meshgrid(linspace(0,10,201));\n  g  = exp(-((x-5).^2 + (y-5).^2)/8);\n  T  = 40 + 60*g;                          % hotspot of about 100 C at (5,5)\n  dTdx_exact = -15*(x-5).*g;               % partial T / partial x\n  dTdy_exact = -15*(y-5).*g;               % partial T / partial y\n  [gx, gy] = gradient(T, x(1,2)-x(1,1), y(2,1)-y(1,1));\n  in = 2:size(T,1)-1;                      % interior nodes (edges use one-sided differences)\n  err = max([max(max(abs(gx(in,in)-dTdx_exact(in,in)))), max(max(abs(gy(in,in)-dTdy_exact(in,in))))]);\n  ok = report('Numeric gradient matches analytic dT/dx, dT/dy', err < 0.02, ...\n              sprintf('max interior error %.4f C/unit, peak %.1f C', err, max(T(:)))) && ok;\n\n  % ---- 2. mesh convergence -----------------------------------------------------\n  p = device_profiles(device);\n  grids = [21 31 41 61 81];\n  pk = zeros(size(grids));\n  for s = 1:numel(grids), pk(s) = solve_plate(p, p.h_selected, grids(s)).peak; end\n  fprintf('   grid  : %s\\n   peak C: %s\\n', mat2str(grids), mat2str(round(pk*100)/100));\n  rel = abs(pk(end) - pk(end-1))/(pk(end-1) - p.ambient);\n  ok = report('Peak temperature converges with mesh refinement', rel < 0.03, ...\n              sprintf('last change %.2f %% of the rise above ambient', 100*rel)) && ok;\n\n  % ---- 3. energy balance ------------------------------------------------------------\n  r = solve_plate(p, p.h_selected, 61);\n  t = p.thickness_mm/1000;  k = p.k;\n  face = trapz(r.y_mm/1000, trapz(r.x_mm/1000, 2*r.h*(r.T - p.ambient), 2));       % W through both faces\n  Tn = r.T;\n  edge = k*t*( trapz(r.x_mm/1000, (Tn(2,:)   - Tn(1,:))/r.dy)   + ...\n               trapz(r.x_mm/1000, (Tn(end-1,:) - Tn(end,:))/r.dy) + ...\n               trapz(r.y_mm/1000, (Tn(:,2)   - Tn(:,1))/r.dx)'  + ...\n               trapz(r.y_mm/1000, (Tn(:,end-1) - Tn(:,end))/r.dx)' );               % W through the fixed edges\n  gen = r.heat_W;\n  bal = abs(gen - face - edge)/gen;\n  fprintf('   generated %.2f W | faces %.2f W (%.0f %%) | edges %.2f W (%.0f %%)\\n', ...\n          gen, face, 100*face/gen, edge, 100*edge/gen);\n  ok = report('Energy balance closes (generation = faces + edges)', bal < 0.05, ...\n              sprintf('imbalance %.2f %%', 100*bal)) && ok;\n\n  % ---- 4. monotonic cooling ------------------------------------------------------------\n  hs = [10 30 60 100 150 200];\n  pk = arrayfun(@(h) solve_plate(p, h, 41).peak, hs);\n  ok = report('Higher h never raises the peak temperature', all(diff(pk) < 0), ...\n              sprintf('peaks %s', mat2str(round(pk*10)/10))) && ok;\n\n  fprintf('\\n%s\\n', ifelse_str(ok, 'ALL CHECKS PASSED', 'SOME CHECKS FAILED'));\nendfunction\n\nfunction pass = report(name, pass, detail)\n  fprintf('[%s] %s\\n       %s\\n', ifelse_str(pass,'PASS','FAIL'), name, detail);\nendfunction\n\nfunction s = ifelse_str(c, a, b)\n  if c, s = a; else s = b; end\nendfunction\n"}, {"name": "thermal_cmap.m", "desc": "The dark-blue to red thermal colour ramp, shared with the website.", "code": "% thermal_cmap.m  --  ElectroTherm colour ramp\n% Dark blue (coolest) -> cyan -> green -> yellow -> orange -> red (hottest).\nfunction cmap = thermal_cmap(m)\n  if nargin < 1, m = 256; end\n  stops = [0    40  56 180;\n           0.22 36 174 206;\n           0.45 106 216 168;\n           0.63 217 234 105;\n           0.81 255 148  58;\n           1.00 222  48  48];\n  cmap = interp1(stops(:,1), stops(:,2:4)/255, linspace(0,1,m)');\nendfunction\n"}]</script>
+<script>
+/* ============ Octave section: code explorer + live graph previews ============ */
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  let files=[];
+  try{ files=JSON.parse($('octaveSources').textContent); }catch(e){ return; }
+  const tabs=$('octTabs'), code=$('octCode');
+  let cur=0;
+
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function hl(src){
+    const re=/(%.*$)|('[^'\n]*')|\b(function|endfunction|end|if|elseif|else|for|while|switch|case|otherwise|return|break|nargin|error)\b|(\b\d+\.?\d*(?:e[+-]?\d+)?\b)/g;
+    return src.split('\n').map(line=>{
+      const e=esc(line);
+      return e.replace(/(%.*$)|('[^'\n]*')|\b(function|endfunction|end|if|elseif|else|for|while|switch|case|otherwise|return|break|nargin|error)\b|(\b\d+\.?\d*(?:e[+-]?\d+)?\b)/g,
+        (m,c,s,k,n)=> c?'<span class="c">'+c+'</span>': s?'<span class="s">'+s+'</span>': k?'<span class="k">'+k+'</span>': '<span class="n">'+n+'</span>');
+    }).join('\n');
+  }
+  function show(i){
+    cur=i; const f=files[i];
+    Array.from(tabs.children).forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i);});
+    $('octDesc').textContent=f.desc;
+    code.innerHTML=hl(f.code); code.scrollTop=0;
+    $('octLines').textContent=f.code.split('\n').length.toLocaleString()+' lines';
+    $('octSize').textContent=(new Blob([f.code]).size/1024).toFixed(1)+' KB';
+  }
+  files.forEach((f,i)=>{
+    const b=document.createElement('button'); b.className='oct-tab'; b.type='button'; b.setAttribute('role','tab'); b.textContent=f.name;
+    b.addEventListener('click',()=>show(i)); tabs.appendChild(b);
+  });
+  $('octCopy').addEventListener('click',async e=>{
+    const btn=e.currentTarget, t=btn.textContent;
+    try{ await navigator.clipboard.writeText(files[cur].code); btn.textContent='✓ Copied'; }
+    catch(err){ const r=document.createRange(); r.selectNodeContents(code); const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent='Selected — press Ctrl/⌘+C'; }
+    setTimeout(()=>btn.textContent=t,1800);
+  });
+  $('octDl').addEventListener('click',()=>{
+    const f=files[cur], url=URL.createObjectURL(new Blob([f.code],{type:'text/plain;charset=utf-8'}));
+    const a=document.createElement('a'); a.href=url; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),500);
+  });
+  show(0);
+
+  /* ---- animated counters ---- */
+  const counters=Array.from(document.querySelectorAll('[data-count]'));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function count(el){
+    const to=+el.dataset.count; if(reduce){el.textContent=to;return;}
+    const t0=performance.now(), dur=1100;
+    (function step(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(step);})(t0);
+  }
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(en=>{
+      const el=en.target;
+      if(en.isIntersecting){ if(!el._on){el._on=true;count(el);} }
+      else if(en.intersectionRatio===0){ el._on=false; el.textContent='0'; }
+    }),{threshold:[0,.6]});
+    counters.forEach(c=>{c.textContent='0';io.observe(c);});
+  }
+
+  /* ---- live graph previews, drawn from the lab's current solve ---- */
+  const C=id=>{const c=$(id);return c?{c,x:c.getContext('2d'),w:c.width,h:c.height}:null;};
+  const g={1:C('og1'),2:C('og2'),3:C('og3'),4:C('og4'),5:C('og5'),6:C('og6'),7:C('og7')};
+  const clear=o=>{o.x.fillStyle='#0f1014';o.x.fillRect(0,0,o.w,o.h);};
+  function heat(o,field,lo,hi,fn,mark){
+    const n=field.length,off=document.createElement('canvas');off.width=n;off.height=n;
+    const oc=off.getContext('2d'),img=oc.createImageData(n,n);
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      const u=hi===lo?.5:(field[j][i]-lo)/(hi-lo),c=fn(u),z=(j*n+i)*4;
+      img.data[z]=c[0];img.data[z+1]=c[1];img.data[z+2]=c[2];img.data[z+3]=255;
+    }
+    oc.putImageData(img,0,0);o.x.imageSmoothingEnabled=true;o.x.drawImage(off,0,0,o.w,o.h);
+    if(mark){const hx=(mark[0]+.5)/n*o.w,hy=(mark[1]+.5)/n*o.h,x=o.x;x.strokeStyle='#fff';x.lineWidth=1.6;x.beginPath();x.arc(hx,hy,7,0,6.283);x.moveTo(hx-12,hy);x.lineTo(hx+12,hy);x.moveTo(hx,hy-12);x.lineTo(hx,hy+12);x.stroke();}
+  }
+  function lines(o,series,lo,hi,fillIdx){
+    clear(o);const x=o.x,pl=30,pr=8,pt=10,pb=18,pw=o.w-pl-pr,ph=o.h-pt-pb;
+    x.strokeStyle='rgba(255,255,255,.12)';x.fillStyle='#8d8c95';x.font='9px monospace';
+    for(let i=0;i<4;i++){const y=pt+ph*i/3;x.beginPath();x.moveTo(pl,y);x.lineTo(o.w-pr,y);x.stroke();x.fillText((hi-(hi-lo)*i/3).toFixed(0),2,y+3);}
+    series.forEach((s,k)=>{
+      const pts=s.v.map((v,i)=>[pl+pw*i/(s.v.length-1),pt+ph*(hi-v)/(hi-lo||1)]);
+      if(k===fillIdx){x.beginPath();x.moveTo(pts[0][0],pt+ph);pts.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(pts[pts.length-1][0],pt+ph);x.closePath();x.fillStyle=s.fill;x.fill();}
+      x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.strokeStyle=s.color;x.lineWidth=2.2;x.stroke();
+    });
+  }
+  function surface(o,field,lo,hi,ramp){
+    clear(o);const n=field.length,step=Math.max(1,Math.floor(n/22)),x=o.x;
+    const P=(i,j,v)=>{const u=(i/(n-1))-.5,w=(j/(n-1))-.5,z=(v-lo)/(hi-lo||1);return [o.w*.5+(u-w)*o.w*.36,o.h*.78+(u+w)*o.h*.17-z*o.h*.52];};
+    for(let j=n-1;j>=0;j-=step){
+      for(let i=0;i<n-step;i+=step){
+        const a=P(i,j,field[j][i]),b=P(Math.min(n-1,i+step),j,field[j][Math.min(n-1,i+step)]),c=ramp((field[j][i]-lo)/(hi-lo||1));
+        x.strokeStyle=`rgb(${c[0]},${c[1]},${c[2]})`;x.lineWidth=1.5;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
+      }
+    }
+    for(let i=0;i<n;i+=step){
+      x.beginPath();for(let j=0;j<n;j++){const p=P(i,j,field[j][i]);j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);}
+      x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1;x.stroke();
+    }
+  }
+  function bars(o,vals,lo,hi,labels){
+    clear(o);const x=o.x,pl=30,pb=26,pt=12,ph=o.h-pt-pb,groups=vals.length,gw=(o.w-pl-10)/groups;
+    x.font='9px monospace';
+    vals.forEach((g2,gi)=>{
+      g2.forEach((v,bi)=>{
+        const bw=gw*.30,bx=pl+gi*gw+gw*.18+bi*(bw+6),bh=ph*(v-lo)/(hi-lo||1),by=pt+ph-bh;
+        const col=bi?'#d9ff43':'#ff7a4d';x.fillStyle=col;x.fillRect(bx,by,bw,bh);
+        x.fillStyle='#e8e7e0';x.fillText(v.toFixed(0),bx+2,by-3);
+      });
+      x.fillStyle='#8d8c95';x.fillText(labels[gi],pl+gi*gw+gw*.3,o.h-8);
+    });
+    x.strokeStyle='rgba(255,255,255,.18)';x.beginPath();x.moveTo(pl,pt+ph);x.lineTo(o.w-6,pt+ph);x.stroke();
+  }
+  function draw(){
+    if(!window.ET||!g[1])return;
+    const s=ET.state(),a=s.result,b=s.baseline,d=s.derivatives;if(!a||!b||!d)return;
+    const n=a.field.length,mid=Math.floor(n/2);
+    const all=[].concat(...b.field,...a.field);let lo=Infinity,hi=-Infinity;for(const v of all){if(v<lo)lo=v;if(v>hi)hi=v;}
+    heat(g[1],b.field,lo,hi,ET.ramp,[b.peakI,b.peakJ]);
+    heat(g[2],a.field,lo,hi,ET.ramp,[a.peakI,a.peakJ]);
+    const bl=b.field[mid],al=a.field[mid],dl=bl.map((v,i)=>v-al[i]);
+    lines(g[3],[{v:bl,color:'#ff7a4d'},{v:al,color:'#d9ff43'}],Math.min(...al,...bl)-2,Math.max(...bl,...al)+2,-1);
+    const dmin=Math.min(0,...dl),dmax=Math.max(...dl)+2;
+    lines(g[4],[{v:dl,color:'#8ff0b0',fill:'rgba(143,240,176,.2)'}],dmin,dmax,0);
+    let m=1e-9;for(const r of d.gx)for(const v of r)m=Math.max(m,Math.abs(v));
+    heat(g[5],d.gx,-m,m,u=>ET.diverge(u*2-1),null);
+    surface(g[6],a.field,lo,hi,ET.ramp);
+    bars(g[7],[[b.peak,a.peak],[b.average,a.average]],0,Math.max(b.peak,a.peak)*1.12,['PEAK T','MEAN T']);
+  }
+  document.addEventListener('et:run',draw);
+  draw();
+})();
+</script>
+
+<script>
+/* ============ Device scanner: camera / photo / questions -> device profile ============ */
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const ov=$('scanOverlay'); if(!ov) return;
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+  /* plain-English knowledge for people who do not know the device */
+  const INFO={
+    phone:{icon:'📱',name:'Smartphone',short:'smartphone',what:'A hand-held touchscreen device with a battery inside. Everything sits on a small main board behind the screen.',heat:'The processor and the charging chip run hottest. There is no fan, so heat leaves through the metal frame and the back.'},
+    laptop:{icon:'💻',name:'Laptop',short:'laptop',what:'A folding computer with a keyboard. The processor and graphics chip sit under the keyboard area.',heat:'CPU and GPU form two hotspots. Heat pipes carry it to a small fan and vents.'},
+    motherboard:{icon:'🖥️',name:'Desktop motherboard',short:'motherboard',what:'The big flat board inside a desktop PC, about the size of a sheet of paper, with a CPU socket, RAM slots and expansion slots.',heat:'The CPU socket region is the strongest source, with the power-delivery chips (VRM) and chipset next.'},
+    circuit:{icon:'🔌',name:'Circuit board / PCB',short:'circuit board',what:'A small board with chips, resistors and connectors, such as a hobby or Arduino-style board or any compact electronics module.',heat:'Usually one main power chip and a voltage regulator generate most of the heat.'},
+    gpu:{icon:'🎮',name:'Graphics card',short:'graphics card',what:'A long, narrow add-in card with one to three fans or a big heatsink, and a gold-fingered edge connector.',heat:'The GPU chip is a very strong hotspot, with memory and power stages around it.'},
+    cpu:{icon:'🧠',name:'CPU / processor',short:'CPU',what:'A small square chip, often with a shiny metal lid on top and pins or pads underneath.',heat:'Nearly all heat comes from one compact region in the middle of the package.'},
+    power:{icon:'⚡',name:'Power electronics board',short:'power board',what:'Phone chargers, power supplies and motor drivers: big capacitors, a transformer or inductors, and often tall metal heatsink fins.',heat:'Switching transistors and the transformer area dominate the heat.'},
+    custom:{icon:'🛠️',name:'Custom setup',short:'custom',what:'Something else. You choose the size, power and material yourself.',heat:'You define the heat source and cooling in the input deck.'}
+  };
+
+  /* photo-model labels (ImageNet) -> our device profiles, with a weight for how strong the clue is */
+  const MAP=[
+    ['cellular telephone',[['phone',1]]],['cellphone',[['phone',1]]],['mobile phone',[['phone',1]]],['smartphone',[['phone',1]]],
+    ['hand-held computer',[['phone',.9]]],['ipod',[['phone',.6]]],
+    ['laptop',[['laptop',1]]],['notebook',[['laptop',1]]],['computer keyboard',[['laptop',.5],['motherboard',.25]]],['space bar',[['laptop',.5],['motherboard',.2]]],
+    ['monitor',[['laptop',.35]]],['screen',[['laptop',.3]]],['television',[['laptop',.2]]],['mouse',[['laptop',.2],['motherboard',.2]]],
+    ['desktop computer',[['motherboard',.7],['cpu',.25],['gpu',.2]]],
+    ['modem',[['circuit',.7],['power',.2]]],['oscilloscope',[['circuit',.8]]],['radio',[['circuit',.5]]],['hard disc',[['circuit',.6]]],
+    ['calculator',[['circuit',.5]]],['remote control',[['circuit',.4],['phone',.2]]],['digital clock',[['circuit',.4]]],['digital watch',[['circuit',.3]]],
+    ['cassette player',[['circuit',.5]]],['cd player',[['circuit',.4]]],['joystick',[['circuit',.3]]],['projector',[['circuit',.3]]],
+    ['electric fan',[['gpu',.4],['cpu',.3]]],['switch',[['power',.4],['circuit',.3]]],['loudspeaker',[['power',.3],['circuit',.3]]],
+    ['microwave',[['power',.3]]],['radiator',[['power',.3]]],['power drill',[['power',.2]]]
+  ];
+  function scoreFrom(preds,hint){
+    const sc={phone:0,laptop:0,motherboard:0,circuit:0,gpu:0,cpu:0,power:0,custom:0};
+    (preds||[]).forEach(p=>{
+      const name=String(p.className).toLowerCase();
+      MAP.forEach(([key,list])=>{ if(name.indexOf(key)>-1) list.forEach(([d,w])=>{sc[d]+=p.probability*w;}); });
+    });
+    if(hint>.2){ const h=hint; sc.circuit+=.45*h; sc.motherboard+=.28*h; sc.gpu+=.18*h; sc.power+=.15*h; }
+    return sc;
+  }
+
+  /* colour/texture clue: PCBs are usually green, blue or dark with lots of tiny detail */
+  function pcbHint(cv){
+    const S=64,c=document.createElement('canvas');c.width=c.height=S;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0,S,S);
+    const d=x.getImageData(0,0,S,S).data,n=S*S;let green=0,edge=0;
+    const lum=i=>.299*d[i]+.587*d[i+1]+.114*d[i+2];
+    for(let i=0;i<n;i++){
+      const r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),df=mx-mn,sat=mx?df/mx:0;
+      let h=0;if(df){if(mx===r)h=60*(((g-b)/df)%6);else if(mx===g)h=60*((b-r)/df+2);else h=60*((r-g)/df+4);if(h<0)h+=360;}
+      if(h>=75&&h<=175&&sat>.28&&mx>.15&&mx<.85)green++;
+    }
+    for(let yy=0;yy<S-1;yy++)for(let xx=0;xx<S-1;xx++){const i=(yy*S+xx)*4;edge+=Math.abs(lum(i)-lum(i+4))+Math.abs(lum(i)-lum(i+S*4));}
+    edge/=(S*S*2*255);
+    const gf=green/n;
+    return {score:clamp((gf-.10)/.30,0,1)*clamp(edge/.045,0,1),green:gf,texture:edge};
+  }
+
+  /* lazy-load the on-device photo model (TensorFlow.js + MobileNet) */
+  let modelPromise=null;
+  function addScript(src){return new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('load '+src));document.head.appendChild(t);});}
+  function loadModel(){
+    if(modelPromise) return modelPromise;
+    modelPromise=(async()=>{
+      if(!window.tf) await addScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+      if(!window.mobilenet) await addScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js');
+      return window.mobilenet.load({version:2,alpha:1.0});
+    })();
+    modelPromise.catch(()=>{modelPromise=null;});
+    return modelPromise;
+  }
+
+  /* ---------------- UI state ---------------- */
+  const view=$('scanView'),video=$('scanVideo'),shot=$('scanShot'),msg=$('scanMsg'),out=$('scanOut'),hint=$('scanHint');
+  let stream=null,facing='environment',lastFocus=null,busy=false,started=false;
+
+  function setMsg(html){ if(html){msg.hidden=false;msg.innerHTML=html;}else{msg.hidden=true;msg.innerHTML='';} }
+  function stopCamera(){ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;} video.srcObject=null; view.classList.remove('live'); }
+  async function startCamera(){
+    stopCamera(); unfreeze();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      setMsg('<b>Camera not available here</b>This page needs https or localhost to use the camera. Use <u>Upload photo</u> or <u>Quick questions</u> instead.');return;
+    }
+    setMsg('<b>Starting camera…</b>Please allow camera access when your browser asks.');
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:960}},audio:false});
+      video.srcObject=stream; await video.play().catch(()=>{});
+      setMsg(''); view.classList.add('live');
+    }catch(e){
+      const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+      setMsg(denied?'<b>Camera blocked</b>Allow camera access in your browser settings, or use <u>Upload photo</u> / <u>Quick questions</u>.':'<b>No camera found</b>Try <u>Upload photo</u> or <u>Quick questions</u> instead.');
+    }
+  }
+  function freeze(){ view.classList.add('frozen');view.classList.remove('live'); $('scanRetakeRow').hidden=false; $('scanActions').style.display='none'; }
+  function unfreeze(){ view.classList.remove('frozen','busy'); $('scanRetakeRow').hidden=true; $('scanActions').style.display=''; }
+
+  function setTab(t){
+    ov.dataset.tab=t;
+    ov.querySelectorAll('.scan-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+    if(t==='camera'){ startCamera(); }
+    else { stopCamera(); setMsg(''); if(t==='ask') startQuiz(); else unfreeze(); }
+    if(t!=='ask') showIntro(t);
+  }
+  function showIntro(t){
+    out.innerHTML='<div class="scan-empty"><b>'+(t==='camera'?'Show us the device':'Add a photo')+'</b>For the best guess:<ul><li>Fill most of the frame with the device</li><li>Use bright, even light and avoid glare</li><li>For a bare board, photograph it from straight above</li><li>Unsure? Open <u>Quick questions</u></li></ul></div>';
+  }
+
+  function open(){
+    lastFocus=document.activeElement; ov.classList.add('open'); ov.setAttribute('aria-hidden','false'); document.body.classList.add('scan-lock');
+    setTab('camera'); setTimeout(()=>$('scanClose').focus(),50);
+  }
+  function close(){
+    stopCamera(); ov.classList.remove('open'); ov.setAttribute('aria-hidden','true'); document.body.classList.remove('scan-lock');
+    unfreeze(); if(lastFocus&&lastFocus.focus) lastFocus.focus();
+  }
+
+  /* ---------------- identify ---------------- */
+  async function identify(cv){
+    if(busy) return; busy=true; view.classList.add('busy'); view.classList.remove('live');
+    out.innerHTML='<div class="scan-empty"><b>Analysing…</b>Looking at shapes, parts and colours.<br>The first scan downloads a small recognition model (about 14&nbsp;MB), so it may take a few seconds.</div>';
+    const h=pcbHint(cv);let preds=null,modelErr=false;
+    try{ const m=await loadModel(); preds=await m.classify(cv,8); }catch(e){ modelErr=true; }
+    view.classList.remove('busy'); busy=false;
+    renderResults(scoreFrom(preds,h.score),preds,h,modelErr);
+  }
+
+  function seenLine(preds,h,modelErr){
+    let t='';
+    if(preds&&preds.length) t+='Photo model saw: '+preds.slice(0,3).map(p=>'<b>'+esc(String(p.className).split(',')[0])+'</b> '+Math.round(p.probability*100)+'%').join(' · ')+'<br>';
+    if(modelErr) t+='<span class="warn">Photo model could not load (needs internet), so only a colour clue was used.</span><br>';
+    t+='Circuit-board colour clue: '+(h.score>.2?'<b>'+Math.round(h.score*100)+'% match</b> (green/blue board colours with fine detail)':'weak');
+    return '<div class="sc-seen">'+t+'</div>';
+  }
+  function card(key,i,tag,best){
+    const f=INFO[key];
+    return '<div class="sc-card'+(best?' best':'')+'" style="--i:'+i+'"><div class="sc-ico">'+f.icon+'</div><div>'
+      +'<div class="sc-top"><b>'+esc(f.name)+'</b><em>'+esc(tag)+'</em></div><div class="sc-bar"><i style="width:'+(best?100:60)+'%"></i></div>'
+      +'<p>'+esc(f.what)+'</p><p><b>Where the heat comes from:</b> '+esc(f.heat)+'</p>'
+      +'<button class="sc-use" type="button" data-use="'+key+'">Use the '+esc(f.short)+' profile →</button></div></div>';
+  }
+  function manual(){
+    return '<details class="sc-more"><summary>None of these? Choose it yourself</summary><div class="sc-chips">'
+      +Object.keys(INFO).map(k=>'<button class="sc-chip" type="button" data-use="'+k+'">'+INFO[k].icon+' '+esc(INFO[k].name)+'</button>').join('')+'</div></details>';
+  }
+  function renderResults(sc,preds,h,modelErr){
+    const arr=Object.keys(sc).filter(k=>k!=='custom').map(k=>[k,sc[k]]).sort((a,b)=>b[1]-a[1]);
+    const total=arr.reduce((t,a)=>t+a[1],0);
+    let html=seenLine(preds,h,modelErr);
+    if(total<.15||arr[0][1]<.1){
+      html+='<div class="scan-empty"><b>Not sure from the photo</b>Bare parts like a CPU, graphics card or motherboard are hard for a general photo model. Answer a few easy questions and we will find it.<div class="scan-actions"><button class="scan-cap" type="button" id="scanToAsk">Start quick questions →</button></div></div>'+manual();
+    }else{
+      html+='<div class="eyebrow" style="margin:2px 0 10px">Best guesses</div>';
+      arr.slice(0,3).filter((a,i)=>i===0||a[1]>=arr[0][1]*.25).forEach((a,i)=>{html+=card(a[0],i,i===0?'Best match':'Also possible',i===0);});
+      html+='<p class="sc-more" style="margin:4px 0 0">This is a best guess from one photo. Please confirm it, or try the quick questions.</p>'+manual();
+    }
+    out.innerHTML=html;
+    const b=$('scanToAsk'); if(b) b.addEventListener('click',()=>setTab('ask'));
+  }
+
+  /* ---------------- quick questions ---------------- */
+  const TREE={
+    start:{q:'Does it have a screen?',o:[['Yes, it has a screen','screen'],['No screen, just a board, chip or box','nos']]},
+    screen:{q:'What kind of device is it?',o:[['Fits in one hand','=phone'],['Opens like a book, with a keyboard','=laptop'],['A flat tablet or a monitor','=laptop','Closest match: a thin plate with a chip behind the screen.']]},
+    nos:{q:'What does it look like?',o:[['A flat board covered in small parts','board'],['A small square chip, often with a metal lid','=cpu'],['A box or board with big capacitors, a transformer or heatsink fins','=power'],['Something else','=custom']]},
+    board:{q:'How big is the board?',o:[['Smaller than your hand','=circuit'],['Long and narrow, with fans or a big heatsink and a gold edge connector','=gpu'],['About the size of a sheet of paper, with a CPU socket and RAM slots','=motherboard'],['I am not sure','=circuit','Starting with a generic circuit board. You can change the size and power afterwards.']]}
+  };
+  let path=[];
+  function startQuiz(){ path=['start']; unfreezeForQuiz(); renderQuiz(); out.innerHTML='<div class="scan-empty"><b>No camera needed</b>Answer the questions on the left. We will pick the closest device profile for you.</div>'; }
+  function unfreezeForQuiz(){ stopCamera(); }
+  function renderQuiz(){
+    const k=path[path.length-1],n=TREE[k],depth=path.length;
+    $('scanQ').innerHTML='<div class="scan-steps">'+[1,2,3].map(i=>'<i class="'+(i<=depth?'on':'')+'"></i>').join('')+'</div><div class="eyebrow">Question '+depth+'</div><h4>'+esc(n.q)+'</h4>'
+      +n.o.map((o,i)=>'<button class="scan-opt" type="button" data-i="'+i+'">'+esc(o[0])+'</button>').join('')
+      +(depth>1?'<button class="scan-back" type="button" id="scanBack">← Back</button>':'');
+    $('scanQ').querySelectorAll('.scan-opt').forEach(b=>b.addEventListener('click',()=>{
+      const o=n.o[+b.dataset.i];
+      if(o[1][0]==='='){ const key=o[1].slice(1); out.innerHTML='<div class="eyebrow" style="margin:2px 0 10px">Your answers point to</div>'+card(key,0,'Your answers',true)+(o[2]?'<p class="sc-more">'+esc(o[2])+'</p>':'')+manual(); }
+      else { path.push(o[1]); renderQuiz(); }
+    }));
+    const bk=$('scanBack'); if(bk) bk.addEventListener('click',()=>{path.pop();renderQuiz();});
+  }
+
+  /* ---------------- apply the chosen profile to the lab ---------------- */
+  function apply(key){
+    const sel=$('preset'); if(!sel||![...sel.options].some(o=>o.value===key)) return;
+    close(); sel.value=key; sel.dispatchEvent(new Event('change',{bubbles:true}));
+    const lab=document.getElementById('lab'); if(lab) lab.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+    const t=$('toast'); if(t){ t.textContent='Loaded: '+INFO[key].name+' profile ✓'; t.classList.add('show'); setTimeout(()=>{t.classList.remove('show');t.textContent='Analysis updated ✓';},2600); }
+  }
+
+  /* ---------------- events ---------------- */
+  $('scanOpen').addEventListener('click',open);
+  $('scanClose').addEventListener('click',close);
+  ov.addEventListener('mousedown',e=>{ if(e.target===ov) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ov.classList.contains('open')) close(); });
+  ov.querySelectorAll('.scan-tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&ov.classList.contains('open')&&ov.dataset.tab==='camera') stopCamera(); });
+  out.addEventListener('click',e=>{ const b=e.target.closest('[data-use]'); if(b) apply(b.dataset.use); });
+
+  $('scanCapture').addEventListener('click',()=>{
+    if(!stream||!video.videoWidth) return;
+    const sc=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight));
+    shot.width=Math.round(video.videoWidth*sc); shot.height=Math.round(video.videoHeight*sc);
+    shot.getContext('2d').drawImage(video,0,0,shot.width,shot.height);
+    freeze(); identify(shot);
+  });
+  $('scanRetake').addEventListener('click',()=>{ if(ov.dataset.tab==='camera'){ startCamera(); showIntro('camera'); } else { unfreeze(); showIntro('upload'); } });
+  $('scanFlip').addEventListener('click',()=>{ facing=facing==='environment'?'user':'environment'; startCamera(); });
+
+  function fromFile(f){
+    if(!f||!/^image\//.test(f.type)) return;
+    const img=new Image(),url=URL.createObjectURL(f);
+    img.onload=()=>{
+      const sc=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight));
+      shot.width=Math.round(img.naturalWidth*sc); shot.height=Math.round(img.naturalHeight*sc);
+      shot.getContext('2d').drawImage(img,0,0,shot.width,shot.height); URL.revokeObjectURL(url);
+      freeze(); identify(shot);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);};
+    img.src=url;
+  }
+  $('scanFile').addEventListener('change',e=>{ fromFile(e.target.files[0]); e.target.value=''; });
+  const drop=$('scanDrop');
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',e=>fromFile(e.dataTransfer.files[0]));
+
+  window.ETScan={scoreFrom,pcbHint,apply,INFO};
+})();
+</script>
+<script>
+/* ============================================================
+   SCROLL ANIMATIONS (added) — standalone, does not touch the solver
+   ============================================================ */
+(function(){
+  'use strict';
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $$ = (s, c=document) => Array.from(c.querySelectorAll(s));
+
+  root.classList.add('js-anim');
+
+  /* 1. progress bar + back-to-top elements */
+  const bar = document.createElement('div'); bar.className = 'scroll-progress'; document.body.appendChild(bar);
+  const toTop = document.createElement('button'); toTop.className = 'to-top'; toTop.setAttribute('aria-label','Back to top'); toTop.textContent = '↑';
+  toTop.addEventListener('click', () => window.scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}));
+  document.body.appendChild(toTop);
+
+  /* 2. split headings into masked lines, and the manifesto into words */
+  $$('.section-head h2').forEach(h2 => {
+    const parts = h2.innerHTML.split(/<br\s*\/?>/i);
+    h2.innerHTML = parts.map((line, i) => {
+      // the coloured full-stop span becomes a "pop" dot
+      line = line.replace(/<span style="color:var\(--(lime|orange)\)">\.<\/span>/i, (m) => m.replace('<span ', '<span class="hl-dot" '));
+      return `<span class="hl" style="--d:${i*120}ms">${line}</span>`;
+    }).join('');
+  });
+
+  const mh = document.querySelector('.manifesto h2');
+  if (mh) {
+    const wrap = (node) => {
+      if (node.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+          const s = document.createElement('span'); s.className = 'w'; s.textContent = t; frag.appendChild(s);
+        });
+        node.replaceWith(frag);
+      } else if (node.nodeType === 1 && node.tagName !== 'BR') {
+        Array.from(node.childNodes).forEach(wrap);
+        if (!node.querySelector('.w') ) { /* leaf span like ✳ */ node.classList.add('w'); }
+      }
+    };
+    Array.from(mh.childNodes).forEach(wrap);
+  }
+
+  /* 3. tag everything that should reveal, with stagger + direction */
+  const tag = (sel, opts={}) => {
+    $$(sel).forEach((el, i) => {
+      el.classList.add('rv');
+      if (opts.dir) el.classList.add(opts.dir === 'alt' ? (i % 2 ? 'rv-right' : 'rv-left') : 'rv-' + opts.dir);
+      if (opts.hover) el.classList.add('hoverable');
+      el.style.setProperty('--d', ((opts.base||0) + (opts.step||0) * (i % (opts.mod||99))) + 'ms');
+    });
+  };
+  tag('.section-head p',        {base:250});
+  tag('.controls',              {dir:'left'});
+  tag('.metric',                {step:80, mod:3, dir:'zoom', hover:true});
+  tag('.viz-stack > .viz-card', {});
+  tag('.device-shot',           {step:140, dir:'alt'});
+  tag('.device-insight',        {base:200});
+  tag('.viz-grid > .viz-card',  {step:150});
+  tag('.strip-item',            {step:140});
+  tag('.math-card',             {step:130, mod:2, dir:'alt', hover:true});
+  tag('.math-note',             {});
+  tag('.data-card',             {step:140, hover:true});
+  tag('.material-foot',         {base:200});
+  tag('.octave-code',           {dir:'left'});
+  tag('.octave-actions',        {dir:'right', base:150});
+  tag('.footer',                {});
+  tag('.oct-h',                 {});
+
+  /* 4. IntersectionObserver: reveal once */
+  const toObserve = $$('.rv, .section-head, .manifesto, .strip-grid');
+  if (reduce || !('IntersectionObserver' in window)) {
+    toObserve.forEach(el => el.classList.add('in'));
+  } else {
+    // enter: play the reveal
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, {threshold: .14, rootMargin: '0px 0px -6% 0px'});
+    // fully out of view: reset, so it animates again next time it comes back
+    const ioReset = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (!e.isIntersecting) e.target.classList.remove('in'); });
+    }, {threshold: 0});
+    toObserve.forEach(el => { io.observe(el); ioReset.observe(el); });
+  }
+
+  /* 4b. replay the hero intro whenever you come back to the top */
+  if (heroWatch()) {}
+  function heroWatch(){
+    const hero = document.querySelector('.hero');
+    if (!hero || reduce || !('IntersectionObserver' in window)) return false;
+    new IntersectionObserver((es) => {
+      es.forEach(e => root.classList.toggle('hero-off', !e.isIntersecting));
+    }, {threshold: 0}).observe(hero);
+    return true;
+  }
+
+  /* 5. nav scroll-spy */
+  const links = $$('.navlink');
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+        }
+      });
+    }, {rootMargin: '-40% 0px -50% 0px'});
+    sections.forEach(s => spy.observe(s));
+  }
+
+  /* 6. scroll-linked effects (one rAF-throttled handler) */
+  const heroEl   = document.querySelector('.hero');
+  const parts = {
+    title:  document.querySelector('.hero-title'),
+    sub:    document.querySelector('.hero-sub'),
+    chip:   document.querySelector('.chip-art'),
+    temp:   document.querySelector('.temp-sticker'),
+    lime:   document.querySelector('.lime-sticker'),
+    core:   document.querySelector('.core-tag'),
+    foot:   document.querySelector('.stage-foot')
+  };
+  const manifestoWords = $$('.manifesto .w');
+  const manifesto = document.querySelector('.manifesto');
+  let ticking = false;
+
+  function update(){
+    ticking = false;
+    const y = window.scrollY || window.pageYOffset;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    bar.style.transform = 'scaleX(' + Math.min(1, y / max) + ')';
+    toTop.classList.toggle('show', y > 700);
+    if (reduce) return;
+
+    /* hero parallax: uses the individual `translate` property so the chip's float keyframes keep working */
+    if (heroEl) {
+      const r = heroEl.getBoundingClientRect();
+      if (r.bottom > 0) {
+        const p = Math.min(1, Math.max(0, -r.top / r.height));   // 0 → 1 as hero scrolls away
+        const set = (el, k) => { if (el) el.style.translate = '0 ' + (p * k).toFixed(1) + 'px'; };
+        set(parts.title, 90);  set(parts.sub, 40);  set(parts.chip, -70);
+        set(parts.temp, -110); set(parts.lime, -150); set(parts.core, 60); set(parts.foot, 30);
+        if (parts.title) parts.title.style.opacity = String(1 - p * .85);
+        if (parts.chip)  parts.chip.style.rotate = (p * 14).toFixed(1) + 'deg';
+      }
+    }
+
+    /* manifesto: light up words as the block travels through the viewport */
+    if (manifesto && manifestoWords.length) {
+      const r = manifesto.getBoundingClientRect(), vh = window.innerHeight;
+      const prog = Math.min(1, Math.max(0, (vh * .92 - r.top) / (vh * .55)));
+      const upto = Math.round(prog * manifestoWords.length);
+      manifestoWords.forEach((w, i) => w.classList.toggle('on', i < upto));
+    }
+  }
+  function onScroll(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+</body>
+</html>
